@@ -12,14 +12,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className="flex w-full flex-col gap-1.5">
-        <label htmlFor={inputId} className="text-label-md text-text-secondary">
+        <label htmlFor={inputId} className="text-caption text-text-slate">
           {label}
         </label>
         <input
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full rounded-lg bg-input px-4 py-3.5 pb-2.5 text-body-md-2 text-text-primary outline-none",
+            "w-full rounded-lg bg-input p-4 text-body-lg text-text-primary outline-none",
             "placeholder:text-text-muted",
             "focus-visible:ring-2 focus-visible:ring-brand",
             error && "ring-2 ring-error",
