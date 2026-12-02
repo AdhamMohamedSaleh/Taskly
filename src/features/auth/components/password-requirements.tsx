@@ -1,4 +1,4 @@
-import CheckCircleIcon from "@/shared/assets/icons/check-circle.svg";
+import CheckCircleIcon from '@/shared/assets/icons/check-circle.svg';
 
 type PasswordRequirementsProps = {
   password: string;
@@ -6,16 +6,16 @@ type PasswordRequirementsProps = {
 
 const rules = [
   {
-    label: "At least 8 characters",
+    label: 'At least 8 characters',
     test: (value: string) => value.length >= 8,
   },
   {
-    label: "One uppercase, lowercase, and digit",
+    label: 'One uppercase, lowercase, and digit',
     test: (value: string) =>
       /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value),
   },
   {
-    label: "One special character",
+    label: 'One special character',
     test: (value: string) => /[!@#$%^&*]/.test(value),
   },
 ] as const;
@@ -36,7 +36,9 @@ export function PasswordRequirements({ password }: PasswordRequirementsProps) {
                 aria-hidden
               />
             )}
-            <span className="text-caption-2 text-text-secondary">{rule.label}</span>
+            <span className="text-caption-2 text-text-secondary">
+              {rule.label}
+            </span>
           </li>
         );
       })}

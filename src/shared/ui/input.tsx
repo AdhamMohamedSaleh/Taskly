@@ -1,5 +1,5 @@
-import { forwardRef, type InputHTMLAttributes } from "react";
-import { cn } from "../utils/cn";
+import { forwardRef, type InputHTMLAttributes } from 'react';
+import { cn } from '../utils/cn';
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -19,10 +19,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full rounded-lg bg-input p-4 text-body-lg text-text-primary outline-none",
-            "placeholder:text-text-muted",
-            "focus-visible:ring-2 focus-visible:ring-brand",
-            error && "ring-2 ring-error",
+            'w-full rounded-lg bg-input p-4 text-body-lg text-text-primary outline-none',
+            'placeholder:text-text-muted',
+            'focus-visible:ring-2 focus-visible:ring-brand',
+            error && 'ring-2 ring-error',
             className,
           )}
           aria-invalid={Boolean(error)}
@@ -43,4 +43,4 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   },
 );
 
-Input.displayName = "Input";
+Input.displayName = 'Input';
