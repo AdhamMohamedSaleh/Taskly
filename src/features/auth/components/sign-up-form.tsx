@@ -74,42 +74,48 @@ export function SignUpForm() {
         {...register('jobTitle')}
       />
 
-      <div className="grid grid-cols-2 gap-4">
-        <Input
-          label="Password"
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
-          placeholder="Password"
-          error={errors.password?.message}
-          {...register('password')}
-          rightElement={
-            <button
-              type="button"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((s) => !s)}
-              className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-text-muted"
-            >
-              {showPassword ? (
-                <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
-              ) : (
-                <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
-              )}
-            </button>
-          }
-        />
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-4">
+        <div className="order-1 sm:order-0">
+          <Input
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder="Password"
+            error={errors.password?.message}
+            {...register('password')}
+            rightElement={
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-text-muted"
+              >
+                {showPassword ? (
+                  <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
+                ) : (
+                  <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
+                )}
+              </button>
+            }
+          />
+        </div>
 
-        <Input
-          label="Confirm Password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Repeat your password"
-          error={errors.confirmPassword?.message}
-          {...register('confirmPassword')}
-        />
+        <div className="order-3 sm:order-0">
+          <Input
+            label="Confirm Password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Repeat your password"
+            error={errors.confirmPassword?.message}
+            {...register('confirmPassword')}
+          />
+        </div>
+
+        <div className="order-2 sm:order-0 sm:col-span-2">
+          <PasswordRequirements password={password} />
+        </div>
       </div>
-
-      <PasswordRequirements password={password} />
 
       {serverError ? (
         <p role="alert" className="text-body-sm text-error">
