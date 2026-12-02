@@ -15,7 +15,6 @@ import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
 
 export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -52,6 +51,7 @@ export function SignUpForm() {
         label="Full name"
         autoComplete="name"
         placeholder="Enter your full name"
+        helper="3-50 characters, letters only."
         error={errors.name?.message}
         {...register('name')}
       />
@@ -60,68 +60,55 @@ export function SignUpForm() {
         label="Email"
         type="email"
         autoComplete="email"
-        placeholder="Enter your email"
+        placeholder="yourname@company.com"
         error={errors.email?.message}
         {...register('email')}
       />
 
       <Input
-        label="Password"
-        type={showPassword ? 'text' : 'password'}
-        autoComplete="new-password"
-        placeholder="Enter your password"
-        error={errors.password?.message}
-        {...register('password')}
-        rightElement={
-          <button
-            type="button"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            aria-pressed={showPassword}
-            onClick={() => setShowPassword((s) => !s)}
-            className="absolute top-1/2 right-4 -translate-y-1/2 text-text-muted"
-          >
-            {showPassword ? (
-              <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
-            ) : (
-              <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
-            )}
-          </button>
-        }
-      />
-
-      <PasswordRequirements password={password} />
-
-      <Input
-        label="Confirm password"
-        type={showConfirmPassword ? 'text' : 'password'}
-        autoComplete="new-password"
-        placeholder="Confirm your password"
-        error={errors.confirmPassword?.message}
-        {...register('confirmPassword')}
-        rightElement={
-          <button
-            type="button"
-            aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-            aria-pressed={showConfirmPassword}
-            onClick={() => setShowConfirmPassword((s) => !s)}
-            className="absolute top-1/2 right-4 -translate-y-1/2 text-text-muted"
-          >
-            {showConfirmPassword ? (
-              <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
-            ) : (
-              <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
-            )}
-          </button>
-        }
-      />
-
-      <Input
-        label="Job title"
+        label="JOB TITLE (OPTIONAL)"
         autoComplete="organization-title"
-        placeholder="Enter your job title"
+        placeholder="e.g. Product Manager"
         error={errors.jobTitle?.message}
         {...register('jobTitle')}
       />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          placeholder="Password"
+          error={errors.password?.message}
+          {...register('password')}
+          rightElement={
+            <button
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((s) => !s)}
+              className="absolute top-1/2 right-4 -translate-y-1/2 text-text-muted"
+            >
+              {showPassword ? (
+                <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
+              ) : (
+                <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
+              )}
+            </button>
+          }
+        />
+
+        <Input
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Repeat your password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
+      </div>
+
+      <PasswordRequirements password={password} />
 
       {serverError ? (
         <p role="alert" className="text-body-sm text-error">
