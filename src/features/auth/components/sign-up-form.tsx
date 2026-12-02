@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/shared/ui/input';
@@ -17,6 +18,7 @@ import { Button } from '@/shared/ui/button';
 export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const router = useRouter();
 
   const {
     register,
@@ -35,7 +37,7 @@ export function SignUpForm() {
     setServerError(null);
     try {
       await signUp(values);
-      // TODO: redirect after the group confirms the target (/login vs Projects)
+      router.push('/login');
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : 'Registration failed',
@@ -128,7 +130,7 @@ export function SignUpForm() {
       </Button>
 
       <p className="mt-6 text-center text-body-md-2 text-text-secondary">
-        Already have an account?{' '}
+        Already have an account?
         <a
           href="/login"
           className="font-semibold text-primary-deep hover:underline"
