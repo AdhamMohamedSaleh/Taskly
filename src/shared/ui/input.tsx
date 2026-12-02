@@ -4,11 +4,12 @@ import { cn } from '../utils/cn';
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
+  helper?: string;
   rightElement?: ReactNode;
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, id, rightElement, ...props }, ref) => {
+  ({ className, label, error, helper, id, rightElement, ...props }, ref) => {
     const inputId = id ?? props.name;
 
     return (
@@ -29,7 +30,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               className,
             )}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? `${inputId}-error` : undefined}
+            aria-describedby={
+              error
+                ? `${inputId}-error`
+                : helper
+                  ? `${inputId}-helper`
+                  : undefined
+            }
+
             {...props}
           />
           {rightElement}
@@ -41,6 +49,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             role="alert"
           >
             {error}
+          </p>
+        ) : helper ? (
+          <p id={`${inputId}-helper`} className="text-caption-2 text-border">
+            {helper}
           </p>
         ) : null}
       </div>
