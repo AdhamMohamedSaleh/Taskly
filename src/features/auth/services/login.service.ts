@@ -16,24 +16,30 @@ export async function login(values: LoginValues) {
     throw new Error('Missing Supabase environment variables');
   }
 
-  const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-    body: JSON.stringify({
-      email: values.email,
-      password: values.password,
-    }),
-  });
+  let response: Response;
 
-  const data = await response.json();
+  try {
+    response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+      },
+      body: JSON.stringify({
+        email: values.email,
+        password: values.password,
+      }),
+    });
+  } catch {
+    throw new Error(
+      'Unable to reach the server. Please check your connection and try again.',
+    );
+  }
 
   if (!response.ok) {
     throw new Error('Invalid email or password.');
   }
 
-  return data as LoginResponse;
+  return (await response.json()) as LoginResponse;
 }
