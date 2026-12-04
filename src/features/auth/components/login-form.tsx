@@ -63,7 +63,7 @@ export function LoginForm() {
         label="Password"
         type={showPassword ? 'text' : 'password'}
         autoComplete="current-password"
-        placeholder="Password"
+        placeholder="Enter your Password"
         error={errors.password?.message}
         {...register('password')}
         rightElement={
@@ -97,8 +97,12 @@ export function LoginForm() {
           Remember Me
         </label>
         {/* TODO: no functionality yet */}
-        <Button variant="text" type="button" className="p-0 text-body-md-2">
-          Forgot Password
+        <Button
+          variant="text"
+          type="button"
+          className="p-0 text-body-md text-primary-deep hover:underline"
+        >
+          Forgot Password?
         </Button>
       </div>
 
@@ -112,7 +116,7 @@ export function LoginForm() {
         {isSubmitting ? 'Logging in...' : 'Log In'}
       </Button>
 
-      <p className="mt-6 text-center text-body-md-2 text-text-secondary">
+      <p className="mt-2 border-t border-border/15 pt-8 text-center text-body-md-2 text-text-secondary">
         Don&apos;t have an account?{' '}
         <a
           href="/sign-up"
