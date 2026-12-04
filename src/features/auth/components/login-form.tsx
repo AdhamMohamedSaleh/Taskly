@@ -63,7 +63,7 @@ export function LoginForm() {
         label="Password"
         type={showPassword ? 'text' : 'password'}
         autoComplete="current-password"
-        placeholder="Enter your Password"
+        placeholder="Enter your password"
         error={errors.password?.message}
         labelRight={
           <Button
