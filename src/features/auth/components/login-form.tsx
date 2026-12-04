@@ -65,6 +65,15 @@ export function LoginForm() {
         autoComplete="current-password"
         placeholder="Enter your Password"
         error={errors.password?.message}
+        labelRight={
+          <Button
+            variant="text"
+            type="button"
+            className="p-0 text-caption text-primary-deep sm:hidden"
+          >
+            Forgot?
+          </Button>
+        }
         {...register('password')}
         rightElement={
           <button
@@ -100,7 +109,7 @@ export function LoginForm() {
         <Button
           variant="text"
           type="button"
-          className="p-0 text-body-md text-primary-deep hover:underline"
+          className="hidden p-0 text-body-md text-primary-deep hover:underline sm:inline-flex"
         >
           Forgot Password?
         </Button>
