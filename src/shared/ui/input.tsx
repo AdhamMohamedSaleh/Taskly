@@ -6,17 +6,24 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
   helper?: string;
   rightElement?: ReactNode;
+  labelRight?: ReactNode;
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, helper, id, rightElement, ...props }, ref) => {
+  (
+    { className, label, error, helper, id, rightElement, labelRight, ...props },
+    ref,
+  ) => {
     const inputId = id ?? props.name;
 
     return (
       <div className="flex w-full flex-col gap-1.5">
-        <label htmlFor={inputId} className="text-caption text-text-slate">
-          {label}
-        </label>
+        <div className="flex items-center justify-between">
+          <label htmlFor={inputId} className="text-caption text-text-slate">
+            {label}
+          </label>
+          {labelRight}
+        </div>
         <div className="relative">
           <input
             ref={ref}
