@@ -1,0 +1,126 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Input } from '@/shared/ui/input';
+import { Button } from '@/shared/ui/button';
+import {
+  loginSchema,
+  type LoginValues,
+} from '@/features/auth/validations/login.schema';
+import { login } from '@/features/auth/services/login.service';
+import { saveSession } from '@/features/auth/services/session.service';
+import EyeOpenIcon from '@/shared/assets/icons/eye-open.svg';
+import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
+
+export function LoginForm() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const router = useRouter();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
+    defaultValues: { rememberMe: false },
+  });
+
+  async function onSubmit(values: LoginValues) {
+    setServerError(null);
+    try {
+      const tokens = await login(values);
+      saveSession(tokens, values.rememberMe ?? false);
+      router.push('/project');
+    } catch (error) {
+      setServerError(
+        error instanceof Error ? error.message : 'Invalid email or password.',
+      );
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-6"
+    >
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        placeholder="yourname@company.com"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+
+      <Input
+        label="Password"
+        type={showPassword ? 'text' : 'password'}
+        autoComplete="current-password"
+        placeholder="Password"
+        error={errors.password?.message}
+        {...register('password')}
+        rightElement={
+          <button
+            type="button"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((s) => !s)}
+            className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-text-muted"
+          >
+            {showPassword ? (
+              <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
+            ) : (
+              <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
+            )}
+          </button>
+        }
+      />
+
+      <div className="flex items-center justify-between">
+        <label
+          htmlFor="rememberMe"
+          className="flex cursor-pointer items-center gap-2 text-body-md-2 text-text-secondary"
+        >
+          <input
+            id="rememberMe"
+            type="checkbox"
+            className="h-4 w-4 accent-brand"
+            {...register('rememberMe')}
+          />
+          Remember Me
+        </label>
+        {/* TODO: no functionality yet */}
+        <Button variant="text" type="button" className="p-0 text-body-md-2">
+          Forgot Password
+        </Button>
+      </div>
+
+      {serverError ? (
+        <p role="alert" className="text-body-sm text-error">
+          {serverError}
+        </p>
+      ) : null}
+
+      <Button type="submit" disabled={isSubmitting} fullWidth>
+        {isSubmitting ? 'Logging in...' : 'Log In'}
+      </Button>
+
+      <p className="mt-6 text-center text-body-md-2 text-text-secondary">
+        Don&apos;t have an account?{' '}
+        <a
+          href="/sign-up"
+          className="font-semibold text-primary-deep hover:underline"
+        >
+          Sign Up
+        </a>
+      </p>
+    </form>
+  );
+}
