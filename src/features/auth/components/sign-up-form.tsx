@@ -130,7 +130,7 @@ export function SignUpForm() {
       </Button>
 
       <p className="mt-6 text-center text-body-md-2 text-text-secondary">
-        Already have an account?
+        Already have an account?{' '}
         <a
           href="/login"
           className="font-semibold text-primary-deep hover:underline"
