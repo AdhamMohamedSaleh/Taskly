@@ -8,7 +8,7 @@ export default function SignUpPage() {
           <h1 className="text-center text-h1 text-primary">
             Create your workspace
           </h1>
-          <p className="mx-auto text-center text-body-md-2 text-text-secondary max-sm:max-w-2xs">
+          <p className="mx-auto text-center text-body-md-2 text-text-slate max-sm:max-w-2xs">
             Join the editorial approach to task management.
           </p>
         </div>
