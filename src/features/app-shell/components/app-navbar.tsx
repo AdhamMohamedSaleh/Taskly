@@ -39,7 +39,7 @@ export function AppNavbar({ onMenuClick }: AppNavbarProps) {
   const initials = user ? getInitials(user.name) || '?' : '?';
 
   return (
-    <header className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-border-light bg-surface px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-black/10 bg-background-alt px-6 py-3">
       <div className="flex items-center gap-2">
         <button
           type="button"
