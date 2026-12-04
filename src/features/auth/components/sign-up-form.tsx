@@ -14,6 +14,7 @@ import { signUp } from '@/features/auth/services/sign-up.service';
 import EyeOpenIcon from '@/shared/assets/icons/eye-open.svg';
 import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
 import { Button } from '@/shared/ui/button';
+import Link from 'next/link';
 
 export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -131,12 +132,12 @@ export function SignUpForm() {
 
       <p className="mt-6 text-center text-body-md-2 text-text-secondary">
         Already have an account?{' '}
-        <a
+        <Link
           href="/login"
           className="font-semibold text-primary-deep hover:underline"
         >
           Log in
-        </a>
+        </Link>
       </p>
     </form>
   );
