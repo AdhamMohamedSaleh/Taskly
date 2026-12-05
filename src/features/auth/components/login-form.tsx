@@ -106,7 +106,6 @@ export function LoginForm() {
           />
           Remember Me
         </label>
-        {/* TODO: no functionality yet */}
         <Button
           variant="text"
           type="button"
