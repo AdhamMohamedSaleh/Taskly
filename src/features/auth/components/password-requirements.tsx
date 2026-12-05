@@ -29,7 +29,10 @@ export function PasswordRequirements({ password }: PasswordRequirementsProps) {
         return (
           <li key={rule.label} className="flex items-center gap-2">
             {passed ? (
-              <CheckCircleIcon className="h-3 w-3 shrink-0 text-success-dark" aria-hidden />
+              <CheckCircleIcon
+                className="h-3 w-3 shrink-0 text-success-dark"
+                aria-hidden
+              />
             ) : (
               <span
                 className="h-3 w-3 shrink-0 rounded-full border border-text-muted"

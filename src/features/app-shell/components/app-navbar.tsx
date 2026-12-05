@@ -6,7 +6,6 @@ import {
   type CurrentUser,
 } from '@/features/auth/services/user.service';
 import { getInitials } from '@/shared/utils/get-initials';
-import { Logo } from '@/shared/ui/logo';
 import BurgerMenuIcon from '@/shared/assets/icons/burger-menu.svg';
 
 type AppNavbarProps = {

@@ -126,7 +126,7 @@ export function LoginForm() {
       </Button>
 
       <p className="mt-2 border-t border-border/15 pt-8 text-center text-body-md-2 text-text-secondary">
-        Don't have an account?{' '}
+        Don&apos;t have an account?{' '}
         <Link
           href="/sign-up"
           className="font-semibold text-primary-deep hover:underline"
