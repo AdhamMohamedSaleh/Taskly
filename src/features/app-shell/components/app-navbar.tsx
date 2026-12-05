@@ -39,21 +39,20 @@ export function AppNavbar({ onMenuClick }: AppNavbarProps) {
   const initials = user ? getInitials(user.name) || '?' : '?';
 
   return (
-    <header className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-black/10 bg-background-alt px-6 py-3">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-black/10 bg-background-alt px-6 py-5 sm:py-3">
+      <div className="flex items-center gap-2 lg:hidden">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation menu"
-          className="cursor-pointer rounded-lg p-2 text-primary-deep hover:bg-surface-muted lg:hidden"
+          className="cursor-pointer rounded-lg p-2 text-primary-deep hover:bg-surface-muted"
         >
-          <BurgerMenuIcon className="h-3 w-auto" aria-hidden />
+          <BurgerMenuIcon className="h-3 w-4.5" aria-hidden />
         </button>
+        <span className="text-h3 text-primary-deep">TASKLY</span>
       </div>
 
-      <div className="absolute left-1/2 -translate-x-1/2 lg:hidden">
-        <Logo />
-      </div>
+      <div className="hidden lg:block" />
 
       <div className="flex items-center gap-3.75">
         {user ? (
@@ -67,7 +66,7 @@ export function AppNavbar({ onMenuClick }: AppNavbarProps) {
 
         <div
           aria-hidden
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-deep text-label-lg text-surface"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-deep text-label-lg text-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] sm:rounded-lg"
         >
           {initials}
         </div>
