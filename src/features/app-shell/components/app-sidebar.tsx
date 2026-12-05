@@ -245,7 +245,10 @@ export function AppSidebar() {
         >
           <button
             type="button"
-            onClick={() => setCollapsed((value) => !value)}
+            onClick={() => {
+              setCollapsed((value) => !value);
+              setProjectMenuOpen(false);
+            }}
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
