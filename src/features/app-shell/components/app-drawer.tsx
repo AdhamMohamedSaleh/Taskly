@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { clearSession } from '@/features/auth/services/session.service';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/shared/utils/cn';
 import { Logo } from '@/shared/ui/logo';
 import LogoutIcon from '@/shared/assets/icons/logout.svg';
@@ -23,13 +22,6 @@ type AppDrawerProps = {
 export function AppDrawer({ open, onClose }: AppDrawerProps) {
   const pathname = usePathname();
   const [projectOpen, setProjectOpen] = useState(true);
-  const router = useRouter();
-
-  function handleLogout() {
-    clearSession();
-    onClose();
-    router.replace('/login');
-  }
 
   if (!open) return null;
 
@@ -135,7 +127,6 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
             type="button"
             aria-label="Logout"
             className="flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface"
-            onClick={handleLogout}
           >
             <LogoutIcon className="h-4.5 w-4.5 shrink-0" aria-hidden />
             Logout
