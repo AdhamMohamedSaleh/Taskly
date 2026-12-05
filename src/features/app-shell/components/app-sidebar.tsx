@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { clearSession } from '@/features/auth/services/session.service';
 import { cn } from '@/shared/utils/cn';
 import { Logo } from '@/shared/ui/logo';
 import ProjectsIcon from '@/shared/assets/icons/projects.svg';
@@ -64,6 +65,12 @@ export function AppSidebar() {
   const [projectOpen, setProjectOpen] = useState(true);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  function handleLogout() {
+    clearSession();
+    router.replace('/login');
+  }
 
   const isProjectRoute = PROJECT_LINKS.some((link) => pathname === link.href);
   const isProjectsNavActive = pathname === '/project' && !projectMenuOpen;
@@ -267,6 +274,7 @@ export function AppSidebar() {
           <button
             type="button"
             aria-label="Logout"
+            onClick={handleLogout}
             className={cn(
               collapsed
                 ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-error hover:bg-surface'
