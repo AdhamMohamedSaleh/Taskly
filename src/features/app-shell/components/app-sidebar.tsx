@@ -62,7 +62,12 @@ export const PROJECT_LINKS = [
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [projectOpen, setProjectOpen] = useState(true);
+  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const pathname = usePathname();
+
+  const isProjectRoute = PROJECT_LINKS.some((link) => pathname === link.href);
+  const isProjectsNavActive = pathname === '/project' && !projectMenuOpen;
+  const isFolderActive = projectMenuOpen || isProjectRoute;
 
   return (
     <aside
@@ -89,10 +94,11 @@ export function AppSidebar() {
 
       <nav
         aria-label="Primary"
-        className={cn('flex flex-col gap-1', collapsed ? 'px-5' : 'px-4')}
+        className={cn('mt-6 flex flex-col gap-1', collapsed ? 'px-5' : 'px-4')}
       >
         {NAV_LINKS.map(({ label, href, icon: Icon, iconClassName }) => {
-          const isActive = pathname === href;
+          const isActive =
+            href === '/project' ? isProjectsNavActive : pathname === href;
 
           return (
             <Link
@@ -114,99 +120,160 @@ export function AppSidebar() {
           );
         })}
       </nav>
-      {collapsed ? null : (
-        <div className="mt-4 border-t border-black/10 px-4 pt-4">
-          <div className="overflow-hidden rounded-md bg-surface">
-            <button
-              type="button"
-              onClick={() => setProjectOpen((value) => !value)}
-              aria-expanded={projectOpen}
-              className={cn(
-                'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
-                projectOpen ? 'rounded-t-md' : 'rounded-md',
-              )}
-            >
-              <FolderIcon className="h-5 w-5 shrink-0" aria-hidden />
-              <span className="min-w-0 flex-1 truncate text-left">
-                Active Project Na...
-              </span>
-              <ArrowUpIcon
+      <div className={cn('mt-4', collapsed ? 'px-5' : 'px-4')}>
+        <div className="border-t border-black/10 pt-4">
+          {collapsed ? (
+            <div className="relative mx-auto flex h-12 w-10 items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setProjectMenuOpen((value) => !value)}
+                aria-expanded={projectMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Active project menu"
                 className={cn(
-                  'h-6 w-6 shrink-0 text-text-gray transition-transform',
-                  !projectOpen && 'rotate-180',
+                  'flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-primary-deep',
+                  isFolderActive
+                    ? 'bg-background-alt shadow-sm'
+                    : 'hover:bg-surface/75',
                 )}
-                aria-hidden
-              />
-            </button>
+              >
+                <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
+              </button>
 
-            {projectOpen ? (
-              <div className="flex flex-col gap-1 p-2">
-                {PROJECT_LINKS.map(
-                  ({ label, href, icon: Icon, iconClassName }) => {
-                    const isActive = pathname === href;
+              {projectMenuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute top-0 left-full z-50 ml-5 w-56 rounded-r-lg bg-input p-2 shadow-card"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute top-3.5 -left-0.5 size-2 rotate-45 bg-input"
+                  />
+                  <div className="relative flex flex-col gap-1">
+                    {PROJECT_LINKS.map(
+                      ({ label, href, icon: Icon, iconClassName }) => {
+                        const isActive = pathname === href;
 
-                    return (
-                      <Link
-                        key={href}
-                        href={href}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={cn(
-                          'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
-                          isActive
-                            ? 'bg-background-alt'
-                            : 'rounded-full hover:bg-sidebar',
-                        )}
-                      >
-                        <Icon
-                          className={cn(iconClassName, 'shrink-0')}
-                          aria-hidden
-                        />
-                        {label}
-                      </Link>
-                    );
-                  },
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            role="menuitem"
+                            aria-current={isActive ? 'page' : undefined}
+                            onClick={() => setProjectMenuOpen(false)}
+                            className={cn(
+                              'flex items-center gap-3 rounded-full p-3 text-body-md text-primary-deep',
+                              isActive ? 'bg-surface' : 'hover:bg-surface/75',
+                            )}
+                          >
+                            <Icon
+                              className={cn(iconClassName, 'block shrink-0')}
+                              aria-hidden
+                            />
+                            {label}
+                          </Link>
+                        );
+                      },
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-md bg-surface">
+              <button
+                type="button"
+                onClick={() => setProjectOpen((value) => !value)}
+                aria-expanded={projectOpen}
+                className={cn(
+                  'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
+                  projectOpen ? 'rounded-t-md' : 'rounded-md',
                 )}
-              </div>
-            ) : null}
-          </div>
+              >
+                <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-left">
+                  Active Project Na...
+                </span>
+                <ArrowUpIcon
+                  className={cn(
+                    'h-6 w-6 shrink-0 text-text-gray transition-transform',
+                    !projectOpen && 'rotate-180',
+                  )}
+                  aria-hidden
+                />
+              </button>
+
+              {projectOpen ? (
+                <div className="flex flex-col gap-1 p-2">
+                  {PROJECT_LINKS.map(
+                    ({ label, href, icon: Icon, iconClassName }) => {
+                      const isActive = pathname === href;
+
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={cn(
+                            'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
+                            isActive
+                              ? 'bg-background-alt'
+                              : 'rounded-full hover:bg-sidebar',
+                          )}
+                        >
+                          <Icon
+                            className={cn(iconClassName, 'shrink-0')}
+                            aria-hidden
+                          />
+                          {label}
+                        </Link>
+                      );
+                    },
+                  )}
+                </div>
+              ) : null}
+            </div>
+          )}
         </div>
-      )}
-      <div
-        className={cn(
-          'mt-auto flex flex-col gap-1 border-t border-border/40 py-3',
-          collapsed ? 'px-0' : 'px-4',
-        )}
-      >
-        <button
-          type="button"
-          onClick={() => setCollapsed((value) => !value)}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      </div>
+      <div className={cn('mt-auto', collapsed ? 'px-5' : 'px-4')}>
+        <div
           className={cn(
-            collapsed
-              ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-primary-deep hover:bg-surface'
-              : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-primary-deep hover:bg-surface',
+            'flex flex-col gap-1 border-t border-border/20 py-3',
+            collapsed ? 'px-0' : '',
           )}
         >
-          <CollapseIcon
-            className={cn('h-5 w-3 shrink-0', collapsed && 'rotate-180')}
-            aria-hidden
-          />
-          {collapsed ? null : 'Collapse'}
-        </button>
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={cn(
+              collapsed
+                ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-primary-deep hover:bg-surface'
+                : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-primary-deep hover:bg-surface',
+            )}
+          >
+            <CollapseIcon
+              className={cn('h-5 w-3 shrink-0', collapsed && 'rotate-180')}
+              aria-hidden
+            />
+            {collapsed ? null : 'Collapse'}
+          </button>
 
-        <button
-          type="button"
-          aria-label="Logout"
-          className={cn(
-            collapsed
-              ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-error hover:bg-surface'
-              : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface',
-          )}
-        >
-          <LogoutIcon className="h-4.5 w-4.5 shrink-0" aria-hidden />
-          {collapsed ? null : 'Logout'}
-        </button>
+          <button
+            type="button"
+            aria-label="Logout"
+            className={cn(
+              collapsed
+                ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-error hover:bg-surface'
+                : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface',
+            )}
+          >
+            <LogoutIcon className="h-4.5 w-4.5 shrink-0" aria-hidden />
+            {collapsed ? null : 'Logout'}
+          </button>
+        </div>
       </div>
     </aside>
   );
