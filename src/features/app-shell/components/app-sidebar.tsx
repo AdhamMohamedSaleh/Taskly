@@ -10,6 +10,12 @@ import StatisticsIcon from '@/shared/assets/icons/statistics.svg';
 import LogoutIcon from '@/shared/assets/icons/logout.svg';
 import CollapseIcon from '@/shared/assets/icons/collapse.svg';
 import TasklyLogoIcon from '@/shared/assets/icons/taskly-logo.svg';
+import FolderIcon from '@/shared/assets/icons/folder.svg';
+import ArrowUpIcon from '@/shared/assets/icons/arrow-up.svg';
+import EpicsIcon from '@/shared/assets/icons/epics.svg';
+import TasksIcon from '@/shared/assets/icons/tasks.svg';
+import MembersIcon from '@/shared/assets/icons/members.svg';
+import DetailsIcon from '@/shared/assets/icons/details.svg';
 
 export const NAV_LINKS = [
   {
@@ -26,8 +32,36 @@ export const NAV_LINKS = [
   },
 ];
 
+export const PROJECT_LINKS = [
+  {
+    label: 'Epics',
+    href: '/project/epics',
+    icon: EpicsIcon,
+    iconClassName: 'h-4.5 w-5',
+  },
+  {
+    label: 'Tasks',
+    href: '/project/tasks',
+    icon: TasksIcon,
+    iconClassName: 'h-3.75 w-5',
+  },
+  {
+    label: 'Members',
+    href: '/project/members',
+    icon: MembersIcon,
+    iconClassName: 'h-4 w-5.5',
+  },
+  {
+    label: 'Details',
+    href: '/project/details',
+    icon: DetailsIcon,
+    iconClassName: 'h-5 w-5',
+  },
+];
+
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
+  const [projectOpen, setProjectOpen] = useState(true);
   const pathname = usePathname();
 
   return (
@@ -80,7 +114,63 @@ export function AppSidebar() {
           );
         })}
       </nav>
+      {collapsed ? null : (
+        <div className="mt-4 border-t border-black/10 px-4 pt-4">
+          <div className="overflow-hidden rounded-md bg-surface">
+            <button
+              type="button"
+              onClick={() => setProjectOpen((value) => !value)}
+              aria-expanded={projectOpen}
+              className={cn(
+                'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
+                projectOpen ? 'rounded-t-md' : 'rounded-md',
+              )}
+            >
+              <FolderIcon className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-left">
+                Active Project Na...
+              </span>
+              <ArrowUpIcon
+                className={cn(
+                  'h-6 w-6 shrink-0 text-text-gray transition-transform',
+                  !projectOpen && 'rotate-180',
+                )}
+                aria-hidden
+              />
+            </button>
 
+            {projectOpen ? (
+              <div className="flex flex-col gap-1 p-2">
+                {PROJECT_LINKS.map(
+                  ({ label, href, icon: Icon, iconClassName }) => {
+                    const isActive = pathname === href;
+
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={cn(
+                          'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
+                          isActive
+                            ? 'bg-background-alt'
+                            : 'rounded-full hover:bg-sidebar',
+                        )}
+                      >
+                        <Icon
+                          className={cn(iconClassName, 'shrink-0')}
+                          aria-hidden
+                        />
+                        {label}
+                      </Link>
+                    );
+                  },
+                )}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
       <div
         className={cn(
           'mt-auto flex flex-col gap-1 border-t border-border/40 py-3',
