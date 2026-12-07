@@ -28,6 +28,5 @@ export async function clearSession() {
       credentials: 'include',
     });
   } catch {
-    // Best-effort logout; middleware will block if cookies remain.
   }
 }

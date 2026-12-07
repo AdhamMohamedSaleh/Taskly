@@ -32,7 +32,6 @@ export async function GET() {
         return NextResponse.json({ authenticated: false }, { status: 401 });
       }
 
-      // Network blip with an existing access token — allow through.
       return NextResponse.json({ authenticated: true });
     }
 

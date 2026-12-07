@@ -21,7 +21,6 @@ async function refreshWithToken(
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
   } catch {
-    // Temporary network failure — keep existing session cookies.
     return null;
   }
 
@@ -34,7 +33,6 @@ async function refreshWithToken(
       );
     }
 
-    // Other errors: treat as temporary, keep cookies.
     return null;
   }
 

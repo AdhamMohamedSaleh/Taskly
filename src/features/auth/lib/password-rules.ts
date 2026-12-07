@@ -12,7 +12,6 @@ const hasLowercase = (value: string) => /[a-z]/.test(value);
 const hasNumber = (value: string) => /[0-9]/.test(value);
 const hasSpecial = (value: string) => /[!@#$%^&*]/.test(value);
 
-/** Live checklist items shown in the UI (Figma grouped rules). */
 export const passwordChecklistRules: PasswordRule[] = [
   {
     id: 'min-length',
@@ -32,7 +31,6 @@ export const passwordChecklistRules: PasswordRule[] = [
   },
 ];
 
-/** Individual validation rules used for form error messages. */
 export const passwordValidationRules: PasswordRule[] = [
   {
     id: 'min-length',
