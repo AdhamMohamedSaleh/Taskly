@@ -13,6 +13,7 @@ import {
   NAV_LINKS,
   PROJECT_LINKS,
 } from '@/features/app-shell/components/app-sidebar';
+import { useLogout } from '@/features/auth/hooks/use-logout';
 
 type AppDrawerProps = {
   open: boolean;
@@ -22,6 +23,7 @@ type AppDrawerProps = {
 export function AppDrawer({ open, onClose }: AppDrawerProps) {
   const pathname = usePathname();
   const [projectOpen, setProjectOpen] = useState(true);
+  const { logout, isLoggingOut } = useLogout();
 
   if (!open) return null;
 
@@ -126,10 +128,14 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
           <button
             type="button"
             aria-label="Logout"
-            className="flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface"
+            disabled={isLoggingOut}
+            onClick={() => {
+              void logout();
+            }}
+            className="flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface disabled:opacity-50"
           >
             <LogoutIcon className="h-4.5 w-4.5 shrink-0" aria-hidden />
-            Logout
+            {isLoggingOut ? 'Logging out...' : 'Logout'}
           </button>
         </div>
       </div>

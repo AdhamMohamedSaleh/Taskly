@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/shared/utils/cn';
 import { Logo } from '@/shared/ui/logo';
+import { useLogout } from '@/features/auth/hooks/use-logout';
 import ProjectsIcon from '@/shared/assets/icons/projects.svg';
 import StatisticsIcon from '@/shared/assets/icons/statistics.svg';
 import LogoutIcon from '@/shared/assets/icons/logout.svg';
@@ -64,6 +65,7 @@ export function AppSidebar() {
   const [projectOpen, setProjectOpen] = useState(true);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { logout, isLoggingOut } = useLogout();
 
   const isProjectRoute = PROJECT_LINKS.some((link) => pathname === link.href);
   const isProjectsNavActive = pathname === '/project' && !projectMenuOpen;
@@ -267,14 +269,18 @@ export function AppSidebar() {
           <button
             type="button"
             aria-label="Logout"
+            disabled={isLoggingOut}
+            onClick={() => {
+              void logout();
+            }}
             className={cn(
               collapsed
-                ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-error hover:bg-surface'
-                : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface',
+                ? 'mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-error hover:bg-surface disabled:opacity-50'
+                : 'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-md text-error hover:bg-surface disabled:opacity-50',
             )}
           >
             <LogoutIcon className="h-4.5 w-4.5 shrink-0" aria-hidden />
-            {collapsed ? null : 'Logout'}
+            {collapsed ? null : isLoggingOut ? 'Logging out...' : 'Logout'}
           </button>
         </div>
       </div>
