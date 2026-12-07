@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { LoginForm } from '@/features/auth/components/login-form';
 
 export default function LoginPage() {
@@ -12,7 +13,15 @@ export default function LoginPage() {
             Please enter your details to access your workspace
           </p>
         </div>
-        <LoginForm />
+        <Suspense
+          fallback={
+            <p className="text-center text-body-md text-text-secondary">
+              Loading...
+            </p>
+          }
+        >
+          <LoginForm />
+        </Suspense>
       </div>
     </main>
   );
