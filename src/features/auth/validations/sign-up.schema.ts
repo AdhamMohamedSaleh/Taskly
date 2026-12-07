@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  getFailedPasswordRules,
+  passwordValidationRules,
+} from '@/features/auth/lib/password-rules';
 
 export const signUpSchema = z
   .object({
@@ -20,20 +24,16 @@ export const signUpSchema = z
     password: z
       .string()
       .min(1, 'Password is required')
-      .min(8, 'Password must be at least 8 characters')
-      .max(64, 'Password must be at most 64 characters')
-      .refine(
-        (value) =>
-          /^\S+$/.test(value) &&
-          /[A-Z]/.test(value) &&
-          /[a-z]/.test(value) &&
-          /[0-9]/.test(value) &&
-          /[!@#$%^&*]/.test(value),
-        {
-          message:
-            'Password must include uppercase, lowercase, a number, a special character (!@#$%^&*), and no spaces',
-        },
-      ),
+      .superRefine((value, ctx) => {
+        for (const rule of passwordValidationRules) {
+          if (!rule.test(value)) {
+            ctx.addIssue({
+              code: 'custom',
+              message: rule.label,
+            });
+          }
+        }
+      }),
     confirmPassword: z.string().min(1, 'Confirm password is required'),
     jobTitle: z.string().trim().optional(),
   })
@@ -43,3 +43,7 @@ export const signUpSchema = z
   });
 
 export type SignUpValues = z.infer<typeof signUpSchema>;
+
+export function getPasswordErrorMessages(password: string): string[] {
+  return getFailedPasswordRules(password).map((rule) => rule.label);
+}
