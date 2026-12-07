@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/shared/ui/input';
@@ -12,7 +12,6 @@ import {
   type LoginValues,
 } from '@/features/auth/validations/login.schema';
 import { login } from '@/features/auth/services/login.service';
-import { saveSession } from '@/features/auth/services/session.service';
 import EyeOpenIcon from '@/shared/assets/icons/eye-open.svg';
 import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
 
@@ -20,6 +19,8 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get('registered') === '1';
 
   const {
     register,
@@ -35,9 +36,9 @@ export function LoginForm() {
   async function onSubmit(values: LoginValues) {
     setServerError(null);
     try {
-      const tokens = await login(values);
-      saveSession(tokens, values.rememberMe ?? false);
+      await login(values);
       router.push('/project');
+      router.refresh();
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : 'Invalid email or password.',
@@ -51,6 +52,16 @@ export function LoginForm() {
       noValidate
       className="flex flex-col gap-6"
     >
+      {registered ? (
+        <p
+          role="status"
+          className="rounded-lg bg-highlight-pale px-4 py-3 text-body-sm text-text-secondary"
+        >
+          Account created. If email confirmation is enabled, check your inbox,
+          then log in.
+        </p>
+      ) : null}
+
       <Input
         label="Email"
         type="email"
@@ -70,7 +81,9 @@ export function LoginForm() {
           <Button
             variant="text"
             type="button"
-            className="p-0 text-caption text-primary-deep sm:hidden"
+            disabled
+            aria-disabled="true"
+            className="p-0 text-caption text-primary-deep disabled:cursor-not-allowed disabled:opacity-50 sm:hidden"
           >
             Forgot?
           </Button>
@@ -109,7 +122,9 @@ export function LoginForm() {
         <Button
           variant="text"
           type="button"
-          className="hidden p-0 text-body-md text-primary-deep hover:underline sm:inline-flex"
+          disabled
+          aria-disabled="true"
+          className="hidden p-0 text-body-md text-primary-deep disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
         >
           Forgot Password?
         </Button>

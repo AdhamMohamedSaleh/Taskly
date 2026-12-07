@@ -1,14 +1,3 @@
-import { getSession } from './session.service';
-
-export type UserResponse = {
-  id: string;
-  email: string;
-  user_metadata: {
-    name?: string;
-    job_title?: string;
-  };
-};
-
 export type CurrentUser = {
   name: string;
   jobTitle: string | null;
@@ -16,28 +5,12 @@ export type CurrentUser = {
 };
 
 export async function getCurrentUser(): Promise<CurrentUser> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!url || !anonKey) {
-    throw new Error('Missing Supabase environment variables');
-  }
-
-  const session = await getSession();
-
-  if (!session) {
-    throw new Error('You are not logged in.');
-  }
-
   let response: Response;
 
   try {
-    response = await fetch(`${url}/auth/v1/user`, {
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: anonKey,
-        Authorization: `Bearer ${session.accessToken}`,
-      },
+    response = await fetch('/api/auth/user', {
+      credentials: 'include',
+      cache: 'no-store',
     });
   } catch {
     throw new Error(
@@ -45,15 +18,23 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     );
   }
 
+  const data = await response.json().catch(() => null);
+
   if (!response.ok) {
-    throw new Error('Unable to load user information.');
+    const message =
+      data &&
+      typeof data === 'object' &&
+      typeof (data as { message?: unknown }).message === 'string'
+        ? (data as { message: string }).message
+        : 'Unable to load user information.';
+    throw new Error(message);
   }
 
-  const data = (await response.json()) as UserResponse;
+  const user = data as CurrentUser;
 
   return {
-    name: data.user_metadata?.name ?? '',
-    jobTitle: data.user_metadata?.job_title ?? null,
-    email: data.email,
+    name: user.name ?? '',
+    jobTitle: user.jobTitle ?? null,
+    email: user.email ?? '',
   };
 }

@@ -1,34 +1,18 @@
 import type { LoginValues } from '../validations/login.schema';
-
-export type LoginResponse = {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  expires_at: number;
-  refresh_token: string;
-};
+import { parseJsonSafe, getApiErrorMessage } from '../lib/api-error';
 
 export async function login(values: LoginValues) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!url || !anonKey) {
-    throw new Error('Missing Supabase environment variables');
-  }
-
   let response: Response;
 
   try {
-    response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    response = await fetch('/api/auth/login', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
-      },
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: values.email,
+        email: values.email.trim(),
         password: values.password,
+        rememberMe: values.rememberMe ?? false,
       }),
     });
   } catch {
@@ -37,9 +21,11 @@ export async function login(values: LoginValues) {
     );
   }
 
-  if (!response.ok) {
-    throw new Error('Invalid email or password.');
-  }
+  const data = await parseJsonSafe(response);
 
-  return (await response.json()) as LoginResponse;
+  if (!response.ok) {
+    throw new Error(
+      getApiErrorMessage(data, 'Invalid email or password.'),
+    );
+  }
 }
