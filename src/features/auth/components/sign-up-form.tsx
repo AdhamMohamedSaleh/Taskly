@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/shared/ui/input';
 import { PasswordRequirements } from '@/features/auth/components/password-requirements';
 import {
+  getPasswordErrorMessages,
   signUpSchema,
   type SignUpValues,
 } from '@/features/auth/validations/sign-up.schema';
@@ -18,6 +19,7 @@ import Link from 'next/link';
 
 export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -34,11 +36,15 @@ export function SignUpForm() {
 
   const password = useWatch({ control, name: 'password' }) ?? '';
 
+  const passwordErrors = errors.password
+    ? getPasswordErrorMessages(password)
+    : undefined;
+
   async function onSubmit(values: SignUpValues) {
     setServerError(null);
     try {
       await signUp(values);
-      router.push('/login');
+      router.push('/login?registered=1');
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : 'Registration failed',
@@ -84,7 +90,7 @@ export function SignUpForm() {
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="Password"
-            error={errors.password?.message}
+            error={passwordErrors}
             {...register('password')}
             rightElement={
               <button
@@ -107,11 +113,30 @@ export function SignUpForm() {
         <div className="order-3 sm:order-0">
           <Input
             label="Confirm Password"
-            type="password"
+            type={showConfirmPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="Repeat your password"
             error={errors.confirmPassword?.message}
             {...register('confirmPassword')}
+            rightElement={
+              <button
+                type="button"
+                aria-label={
+                  showConfirmPassword
+                    ? 'Hide confirm password'
+                    : 'Show confirm password'
+                }
+                aria-pressed={showConfirmPassword}
+                onClick={() => setShowConfirmPassword((s) => !s)}
+                className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-text-muted"
+              >
+                {showConfirmPassword ? (
+                  <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
+                ) : (
+                  <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
+                )}
+              </button>
+            }
           />
         </div>
 

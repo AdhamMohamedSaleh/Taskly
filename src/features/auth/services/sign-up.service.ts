@@ -1,4 +1,6 @@
 import type { SignUpValues } from '../validations/sign-up.schema';
+import { getSupabaseConfig, supabaseAuthHeaders } from '../lib/supabase-env';
+import { parseJsonSafe, getApiErrorMessage } from '../lib/api-error';
 
 type SignUpPayload = {
   email: string;
@@ -10,36 +12,36 @@ type SignUpPayload = {
 };
 
 export async function signUp(values: SignUpValues) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!url || !anonKey) {
-    throw new Error('Missing Supabase environment variables');
-  }
+  const { url, anonKey } = getSupabaseConfig();
+  const jobTitle = values.jobTitle?.trim();
 
   const body: SignUpPayload = {
-    email: values.email,
+    email: values.email.trim(),
     password: values.password,
     data: {
-      name: values.name,
-      ...(values.jobTitle ? { job_title: values.jobTitle } : {}),
+      name: values.name.trim(),
+      ...(jobTitle ? { job_title: jobTitle } : {}),
     },
   };
 
-  const response = await fetch(`${url}/auth/v1/signup`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-    body: JSON.stringify(body),
-  });
+  let response: Response;
 
-  const data = await response.json();
+  try {
+    response = await fetch(`${url}/auth/v1/signup`, {
+      method: 'POST',
+      headers: supabaseAuthHeaders(anonKey),
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(
+      'Unable to reach the server. Please check your connection and try again.',
+    );
+  }
+
+  const data = await parseJsonSafe(response);
 
   if (!response.ok) {
-    throw new Error(data.msg ?? data.message ?? 'Registration failed');
+    throw new Error(getApiErrorMessage(data, 'Registration failed'));
   }
 
   return data;
