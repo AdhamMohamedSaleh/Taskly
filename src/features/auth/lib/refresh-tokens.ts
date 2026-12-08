@@ -1,9 +1,6 @@
 import { getSupabaseConfig, supabaseAuthHeaders } from './supabase-env';
 import { parseJsonSafe, getApiErrorMessage } from './api-error';
-import {
-  isAuthTokenResponse,
-  type AuthTokenResponse,
-} from './token-response';
+import { isAuthTokenResponse, type AuthTokenResponse } from './token-response';
 
 let inFlightRefresh: Promise<AuthTokenResponse | null> | null = null;
 

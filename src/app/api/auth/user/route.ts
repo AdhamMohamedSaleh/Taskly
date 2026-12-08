@@ -9,8 +9,14 @@ import {
   accessTokenStillValid,
   refreshAuthTokens,
 } from '@/features/auth/lib/refresh-tokens';
-import { getSupabaseConfig, supabaseAuthHeaders } from '@/features/auth/lib/supabase-env';
-import { parseJsonSafe, getApiErrorMessage } from '@/features/auth/lib/api-error';
+import {
+  getSupabaseConfig,
+  supabaseAuthHeaders,
+} from '@/features/auth/lib/supabase-env';
+import {
+  parseJsonSafe,
+  getApiErrorMessage,
+} from '@/features/auth/lib/api-error';
 
 type UserResponse = {
   id: string;
@@ -88,10 +94,7 @@ export async function GET() {
 
       return NextResponse.json(
         {
-          message: getApiErrorMessage(
-            data,
-            'Unable to load user information.',
-          ),
+          message: getApiErrorMessage(data, 'Unable to load user information.'),
         },
         { status: response.status },
       );

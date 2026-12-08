@@ -6,9 +6,9 @@ import { getSession } from '@/features/auth/services/session.service';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [status, setStatus] = useState<'loading' | 'authenticated' | 'anonymous'>(
-    'loading',
-  );
+  const [status, setStatus] = useState<
+    'loading' | 'authenticated' | 'anonymous'
+  >('loading');
 
   useEffect(() => {
     let cancelled = false;

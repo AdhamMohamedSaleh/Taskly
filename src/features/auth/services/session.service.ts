@@ -27,6 +27,5 @@ export async function clearSession() {
       method: 'POST',
       credentials: 'include',
     });
-  } catch {
-  }
+  } catch {}
 }

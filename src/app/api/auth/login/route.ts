@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseConfig, supabaseAuthHeaders } from '@/features/auth/lib/supabase-env';
-import { parseJsonSafe, getApiErrorMessage } from '@/features/auth/lib/api-error';
+import {
+  getSupabaseConfig,
+  supabaseAuthHeaders,
+} from '@/features/auth/lib/supabase-env';
+import {
+  parseJsonSafe,
+  getApiErrorMessage,
+} from '@/features/auth/lib/api-error';
 import { isAuthTokenResponse } from '@/features/auth/lib/token-response';
 import { setAuthCookies } from '@/features/auth/lib/auth-cookies';
 
@@ -10,12 +16,14 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 });
+    return NextResponse.json(
+      { message: 'Invalid request body.' },
+      { status: 400 },
+    );
   }
 
   const record = body as Record<string, unknown>;
-  const email =
-    typeof record.email === 'string' ? record.email.trim() : '';
+  const email = typeof record.email === 'string' ? record.email.trim() : '';
   const password = typeof record.password === 'string' ? record.password : '';
   const rememberMe = Boolean(record.rememberMe);
 

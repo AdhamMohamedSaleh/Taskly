@@ -24,8 +24,6 @@ export async function login(values: LoginValues) {
   const data = await parseJsonSafe(response);
 
   if (!response.ok) {
-    throw new Error(
-      getApiErrorMessage(data, 'Invalid email or password.'),
-    );
+    throw new Error(getApiErrorMessage(data, 'Invalid email or password.'));
   }
 }

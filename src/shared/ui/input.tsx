@@ -23,11 +23,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   ) => {
     const generatedId = useId();
     const inputId = id ?? props.name ?? generatedId;
-    const errorMessages = Array.isArray(error)
-      ? error
-      : error
-        ? [error]
-        : [];
+    const errorMessages = Array.isArray(error) ? error : error ? [error] : [];
     const hasError = errorMessages.length > 0;
 
     return (

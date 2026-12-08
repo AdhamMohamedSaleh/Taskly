@@ -12,10 +12,7 @@ export async function parseJsonSafe(response: Response): Promise<unknown> {
   }
 }
 
-export function getApiErrorMessage(
-  data: unknown,
-  fallback: string,
-): string {
+export function getApiErrorMessage(data: unknown, fallback: string): string {
   if (!data || typeof data !== 'object') {
     return fallback;
   }
