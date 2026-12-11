@@ -9,7 +9,7 @@ import { ProjectsEmptyState } from '@/features/projects/components/projects-empt
 import { ButtonLink } from '@/shared/ui/button-link';
 import { ProjectCard } from '@/features/projects/components/project-card';
 import { AddProjectCard } from '@/features/projects/components/add-project-card';
-import PlusIcon from '@/shared/assets/icons/plus.svg';
+import CreateIcon from '@/shared/assets/icons/create.svg';
 import Link from 'next/link';
 import { Pagination } from '@/shared/ui/pagination';
 import WrongIcon from '@/shared/assets/icons/wrong.svg';
@@ -126,7 +126,7 @@ export function ProjectsPageContent() {
   }
 
   return (
-    <div className="relative flex flex-1 flex-col gap-10 px-4 py-6 sm:px-0">
+    <div className="relative flex flex-1 flex-col gap-6 sm:gap-10 p-6 sm:py-2 sm:px-0">
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-h1 text-primary-deep">Projects</h1>
@@ -153,12 +153,12 @@ export function ProjectsPageContent() {
       <Pagination className="sm:mt-20" />
 
       <Link
-        href="/project/add"
-        className="fixed right-4 bottom-24 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-r from-brand to-brand-bright text-surface shadow-md sm:hidden"
-        aria-label="Create new project"
-      >
-        <PlusIcon className="h-5 w-5 text-surface" aria-hidden />
-      </Link>
+  href="/project/add"
+  className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-bright shadow-md sm:hidden"
+  aria-label="Create new project"
+>
+  <CreateIcon className="h-3.5 w-3.5" aria-hidden />
+</Link>
     </div>
   );
 }
