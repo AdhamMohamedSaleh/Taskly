@@ -14,6 +14,7 @@ import {
 import { login } from '@/features/auth/services/login.service';
 import EyeOpenIcon from '@/shared/assets/icons/eye-open.svg';
 import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
+import CheckSuccessIcon from '@/shared/assets/icons/check-success.svg';
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -55,10 +56,16 @@ export function LoginForm() {
       {registered ? (
         <p
           role="status"
-          className="rounded-lg bg-highlight-pale px-4 py-3 text-body-sm text-text-secondary"
+          className="flex items-start gap-3 rounded-lg bg-success-light/30 px-4 py-3 text-body-sm text-text-secondary"
         >
-          Account created. If email confirmation is enabled, check your inbox,
-          then log in.
+          <CheckSuccessIcon
+            className="mt-0.5 h-4 w-4 shrink-0 text-success-deep"
+            aria-hidden
+          />
+          <span>
+            Account created. If email confirmation is enabled, check your inbox,
+            then log in.
+          </span>
         </p>
       ) : null}
 
