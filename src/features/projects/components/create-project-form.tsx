@@ -26,7 +26,6 @@ export function CreateProjectForm() {
     register,
     handleSubmit,
     control,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateProjectValues>({
     resolver: zodResolver(createProjectSchema),
