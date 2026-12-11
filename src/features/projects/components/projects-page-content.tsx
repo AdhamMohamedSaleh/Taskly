@@ -12,6 +12,8 @@ import { AddProjectCard } from '@/features/projects/components/add-project-card'
 import PlusIcon from '@/shared/assets/icons/plus.svg';
 import Link from 'next/link';
 import { Pagination } from '@/shared/ui/pagination';
+import WrongIcon from '@/shared/assets/icons/wrong.svg';
+import { Button } from '@/shared/ui/button';
 
 type Status = 'loading' | 'success' | 'empty' | 'error';
 
@@ -19,12 +21,10 @@ export function ProjectsPageContent() {
   const router = useRouter();
   const [status, setStatus] = useState<Status>('loading');
   const [projects, setProjects] = useState<Project[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadProjects = useCallback(async () => {
     setStatus('loading');
-    setErrorMessage(null);
-
+  
     try {
       const data = await getProjects();
       setProjects(data);
@@ -38,19 +38,44 @@ export function ProjectsPageContent() {
         router.replace('/login');
         return;
       }
-
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : 'Unable to load projects. Please try again.',
-      );
+  
       setStatus('error');
     }
   }, [router]);
-
+  
   useEffect(() => {
-    void loadProjects();
-  }, [loadProjects]);
+    let cancelled = false;
+  
+    async function fetchProjects() {
+      try {
+        const data = await getProjects();
+        if (cancelled) {
+          return;
+        }
+        setProjects(data);
+        setStatus(data.length === 0 ? 'empty' : 'success');
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+        if (
+          error instanceof Error &&
+          'status' in error &&
+          (error as Error & { status?: number }).status === 401
+        ) {
+          router.replace('/login');
+          return;
+        }
+        setStatus('error');
+      }
+    }
+  
+    void fetchProjects();
+  
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   if (status === 'loading') {
     return (
@@ -75,20 +100,28 @@ export function ProjectsPageContent() {
 
   if (status === 'error') {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16 text-center">
-        <h1 className="text-h2 text-primary-deep">Something went wrong</h1>
-        <p className="max-w-md text-body-md-2 text-text-secondary">
-          We&apos;re having trouble retrieving your projects right now. Please
-          try again in a moment.
-        </p>
-        <p className="text-body-sm text-error">{errorMessage}</p>
-        <button
-          type="button"
-          onClick={() => void loadProjects()}
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-linear-to-r from-brand to-brand-bright px-6 py-3 text-body-lg text-surface shadow-sm"
-        >
-          Retry Connection
-        </button>
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="flex flex-col items-center gap-6">
+          <div className="flex px-4.5 py-5 items-center justify-center rounded-xl bg-error-light">
+            <WrongIcon className="h-[24.75px] w-[27.5px] text-error" aria-hidden />
+          </div>
+  
+          <div className="flex max-w-[42%] flex-col items-center gap-2">
+            <h1 className="text-h3 text-primary-deep">Something went wrong</h1>
+            <p className="text-body-lg text-text-secondary">
+              We&apos;re having trouble retrieving your projects right now.
+              Please try again in a moment.
+            </p>
+          </div>
+  
+          <button
+            type="button"
+            onClick={() => void loadProjects()}
+            className="bg-primary-deep hover:bg-primary-deep/90 text-surface cursor-pointer text-label-lg rounded-xs px-6 py-2.5"
+          >
+            Retry Connection
+          </button>
+        </div>
       </div>
     );
   }
