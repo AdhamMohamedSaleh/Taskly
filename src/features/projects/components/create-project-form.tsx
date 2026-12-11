@@ -55,23 +55,31 @@ export function CreateProjectForm() {
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="mt-4 w-full max-w-2xl mx-auto rounded-lg border border-border/20 bg-background-alt shadow-card">
-      <div className="flex flex-col gap-8 p-6 sm:px-8 sm:py-9">
-        <div className="flex items-center gap-4">
-          <AddProjectIcon className="h-11 w-11.5 shrink-0" aria-hidden />
-          <div className="flex min-w-0 flex-col">
-            <h2 className="text-h2 text-primary-deep">Initialize New Project</h2>
-            <p className="text-body-md-2 text-text-slate">
-              Define the scope and foundational details of your project.
-            </p>
-          </div>
-        </div>
-
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col gap-8"
-        >
+    <div className="sm:mt-6 w-full max-w-2xl mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:shadow-card">
+      <div
+  className={cn(
+    'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
+    serverError ? 'pb-0' : 'pb-12',
+  )}
+>
+  <div className="flex items-center gap-4 max-sm:mb-8">
+    <AddProjectIcon className="hidden sm:block h-11 w-11.5 shrink-0" aria-hidden />
+    <div className="flex min-w-0 flex-col">
+      <h2 className="text-h2 text-primary-deep">Initialize New Project</h2>
+      <p className="text-body-md-2 text-text-slate">
+        Define the scope and foundational details of your project.
+      </p>
+    </div>
+  </div>
+  <div
+  role="separator"
+  className="hidden sm:block mt-10 mb-8 -mx-6 border-t border-border/20 sm:-mx-8"
+/>
+  <form
+    onSubmit={handleSubmit(onSubmit)}
+    noValidate
+    className="flex flex-col gap-8"
+  >
           <div className="[&_label]:tracking-[0.55px] [&_label]:uppercase">
             <Input
               label={
@@ -130,42 +138,47 @@ export function CreateProjectForm() {
             </div>
           </div>
 
-          {serverError ? (
-            <p role="alert" className="text-center text-body-sm text-error">
-              {serverError}
-            </p>
-          ) : null}
+          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <ButtonLink
+    href="/project"
+    variant="text"
+    className="px-6 text-label-lg sm:text-label-md text-primary-deep sm:text-text-slate sm:justify-start"
+  >
+    Back
+  </ButtonLink>
+  <Button
+    type="submit"
+    disabled={isSubmitting}
+    variant="primary"
+    className="px-6"
+  >
+    {isSubmitting ? 'Creating...' : 'Create Project'}
+  </Button>
+</div>
 
-          <div className="flex flex-col-reverse gap-4 mt-4 sm:flex-row sm:items-center sm:justify-between">
-          <ButtonLink
-  href="/project"
-  variant="text"
-  className="px-6 text-label-md text-text-slate sm:justify-start"
->
-  Back
-</ButtonLink>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              variant="primary"
-              className="px-6"
-            >
-              {isSubmitting ? 'Creating...' : 'Create Project'}
-            </Button>
-          </div>
+{serverError ? (
+  <p
+    role="alert"
+    className="sm:mt-8 mb-8 text-center text-body-sm text-error sm:mb-12"
+  >
+    {serverError}
+  </p>
+) : null}
         </form>
       </div>
 
-      <div className="flex items-start gap-3 rounded-b-lg bg-highlight-pale px-6 py-4 sm:pl-6 sm:pr-11">
+      <div className="flex items-start gap-3 rounded-lg sm:rounded-t-none bg-sidebar sm:border border-border/20 sm:border-t-0 px-6 py-4 sm:py-6 sm:pl-6 sm:pr-9 max-sm:mx-6">
       <ProTipIcon
-  className="mt-0.5 h-3.75 w-[11.25px] shrink-0 text-text-slate"
+  className="hidden sm:block mt-0.5 h-3.75 w-[11.25px] shrink-0 text-text-slate"
   aria-hidden
 />
-        <p className="text-body-sm-2 text-text-slate">
-          <span className="font-bold">Pro Tip:</span> You can invite project
-          members and assign epics immediately after the initial creation
-          process.
-        </p>
+<p className="flex flex-col gap-2 text-body-sm-2 text-text-slate sm:flex-row sm:gap-0.5">
+  <span className="font-bold leading-[19.5px]">Pro Tip:</span>
+  <span>
+    You can invite project members and assign epics immediately after the
+    initial creation process.
+  </span>
+</p>
       </div>
     </div>
   );
