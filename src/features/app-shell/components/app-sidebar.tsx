@@ -13,10 +13,8 @@ import CollapseIcon from '@/shared/assets/icons/collapse.svg';
 import TasklyLogoIcon from '@/shared/assets/icons/taskly-logo.svg';
 import FolderIcon from '@/shared/assets/icons/folder.svg';
 import ArrowUpIcon from '@/shared/assets/icons/arrow-up.svg';
-import EpicsIcon from '@/shared/assets/icons/epics.svg';
-import TasksIcon from '@/shared/assets/icons/tasks.svg';
-import MembersIcon from '@/shared/assets/icons/members.svg';
-import DetailsIcon from '@/shared/assets/icons/details.svg';
+import { getActiveProjectId } from '@/features/projects/utils/get-active-project-id';
+import { getProjectLinks } from '@/features/projects/utils/get-project-links';
 
 export const NAV_LINKS = [
   {
@@ -33,33 +31,6 @@ export const NAV_LINKS = [
   },
 ];
 
-export const PROJECT_LINKS = [
-  {
-    label: 'Epics',
-    href: '/project/epics',
-    icon: EpicsIcon,
-    iconClassName: 'h-4.5 w-5',
-  },
-  {
-    label: 'Tasks',
-    href: '/project/tasks',
-    icon: TasksIcon,
-    iconClassName: 'h-3.75 w-5',
-  },
-  {
-    label: 'Members',
-    href: '/project/members',
-    icon: MembersIcon,
-    iconClassName: 'h-4 w-5.5',
-  },
-  {
-    label: 'Details',
-    href: '/project/details',
-    icon: DetailsIcon,
-    iconClassName: 'h-5 w-5',
-  },
-];
-
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [projectOpen, setProjectOpen] = useState(true);
@@ -67,10 +38,12 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { logout, isLoggingOut } = useLogout();
 
-  const isProjectRoute = PROJECT_LINKS.some((link) => pathname === link.href);
-  const isProjectsNavActive = pathname === '/project' && !projectMenuOpen;
-  const isFolderActive = projectMenuOpen || isProjectRoute;
-
+  const projectId = getActiveProjectId(pathname);
+const projectLinks = projectId ? getProjectLinks(projectId) : [];
+const isProjectRoute = projectId !== null;
+const isProjectsNavActive =
+  (pathname === '/project' || pathname === '/project/add') && !projectMenuOpen;
+const isFolderActive = projectMenuOpen || isProjectRoute;
   return (
     <aside
       className={cn(
@@ -122,7 +95,8 @@ export function AppSidebar() {
           );
         })}
       </nav>
-      <div className={cn('mt-4', collapsed ? 'px-5' : 'px-4')}>
+      {projectId ? (
+        <div className={cn('mt-4', collapsed ? 'px-5' : 'px-4')}>
         <div className="border-t border-black/10 pt-4">
           {collapsed ? (
             <div className="relative mx-auto flex h-12 w-10 items-center justify-center">
@@ -152,7 +126,7 @@ export function AppSidebar() {
                     className="absolute top-3.5 -left-0.5 size-2 rotate-45 bg-input"
                   />
                   <div className="relative flex flex-col gap-1">
-                    {PROJECT_LINKS.map(
+                    {projectLinks.map(
                       ({ label, href, icon: Icon, iconClassName }) => {
                         const isActive = pathname === href;
 
@@ -207,7 +181,7 @@ export function AppSidebar() {
 
               {projectOpen ? (
                 <div className="flex flex-col gap-1 p-2">
-                  {PROJECT_LINKS.map(
+                  {projectLinks.map(
                     ({ label, href, icon: Icon, iconClassName }) => {
                       const isActive = pathname === href;
 
@@ -238,6 +212,7 @@ export function AppSidebar() {
           )}
         </div>
       </div>
+      ) : null}
       <div className={cn('mt-auto', collapsed ? 'px-5' : 'px-4')}>
         <div
           className={cn(

@@ -9,11 +9,10 @@ import LogoutIcon from '@/shared/assets/icons/logout.svg';
 import CloseIcon from '@/shared/assets/icons/close.svg';
 import FolderIcon from '@/shared/assets/icons/folder.svg';
 import ArrowUpIcon from '@/shared/assets/icons/arrow-up.svg';
-import {
-  NAV_LINKS,
-  PROJECT_LINKS,
-} from '@/features/app-shell/components/app-sidebar';
+import { NAV_LINKS } from '@/features/app-shell/components/app-sidebar';
 import { useLogout } from '@/features/auth/hooks/use-logout';
+import { getActiveProjectId } from '@/features/projects/utils/get-active-project-id';
+import { getProjectLinks } from '@/features/projects/utils/get-project-links';
 
 type AppDrawerProps = {
   open: boolean;
@@ -24,7 +23,8 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
   const pathname = usePathname();
   const [projectOpen, setProjectOpen] = useState(true);
   const { logout, isLoggingOut } = useLogout();
-
+  const projectId = getActiveProjectId(pathname);
+  const projectLinks = projectId ? getProjectLinks(projectId) : [];
   if (!open) return null;
 
   return (
@@ -66,9 +66,10 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
           })}
         </nav>
 
-        <div className="mt-4 px-4">
-          <div className="border-t border-black/10 pt-4">
-            <div className="overflow-hidden rounded-md bg-surface">
+        {projectId ? (
+<div className="mt-4 px-4">
+  <div className="border-t border-black/10 pt-4">
+    <div className="overflow-hidden rounded-md bg-surface">
               <button
                 type="button"
                 onClick={() => setProjectOpen((value) => !value)}
@@ -80,7 +81,7 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
               >
                 <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-left">
-                  Active Project Na...
+                  {projectId}
                 </span>
                 <ArrowUpIcon
                   className={cn(
@@ -93,7 +94,7 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
 
               {projectOpen ? (
                 <div className="flex flex-col gap-1 p-2">
-                  {PROJECT_LINKS.map(
+                  {projectLinks.map(
                     ({ label, href, icon: Icon, iconClassName }) => {
                       const isActive = pathname === href;
 
@@ -124,6 +125,7 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
             </div>
           </div>
         </div>
+        ) : null}
         <div className="mt-auto px-4 py-3">
           <button
             type="button"
