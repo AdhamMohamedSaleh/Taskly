@@ -13,7 +13,6 @@ import PlusIcon from '@/shared/assets/icons/plus.svg';
 import Link from 'next/link';
 import { Pagination } from '@/shared/ui/pagination';
 import WrongIcon from '@/shared/assets/icons/wrong.svg';
-import { Button } from '@/shared/ui/button';
 
 type Status = 'loading' | 'success' | 'empty' | 'error';
 
