@@ -13,6 +13,7 @@ import { NAV_LINKS } from '@/features/app-shell/components/app-sidebar';
 import { useLogout } from '@/features/auth/hooks/use-logout';
 import { getActiveProjectId } from '@/features/projects/utils/get-active-project-id';
 import { getProjectLinks } from '@/features/projects/utils/get-project-links';
+import { useActiveProjectName } from '@/features/projects/hooks/use-active-project-name';
 
 type AppDrawerProps = {
   open: boolean;
@@ -25,6 +26,7 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
   const { logout, isLoggingOut } = useLogout();
   const projectId = getActiveProjectId(pathname);
   const projectLinks = projectId ? getProjectLinks(projectId) : [];
+  const projectName = useActiveProjectName(projectId);
   if (!open) return null;
 
   return (
@@ -81,7 +83,7 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
               >
                 <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-left">
-                  {projectId}
+                  {projectName ?? 'Loading...'}
                 </span>
                 <ArrowUpIcon
                   className={cn(
