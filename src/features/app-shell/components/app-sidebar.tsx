@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/shared/utils/cn';
+import { useActiveProjectName } from '@/features/projects/hooks/use-active-project-name';
 import { Logo } from '@/shared/ui/logo';
 import { useLogout } from '@/features/auth/hooks/use-logout';
 import ProjectsIcon from '@/shared/assets/icons/projects.svg';
@@ -37,8 +38,8 @@ export function AppSidebar() {
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const pathname = usePathname();
   const { logout, isLoggingOut } = useLogout();
-
   const projectId = getActiveProjectId(pathname);
+  const projectName = useActiveProjectName(projectId);
 const projectLinks = projectId ? getProjectLinks(projectId) : [];
 const isProjectRoute = projectId !== null;
 const isProjectsNavActive =
@@ -168,7 +169,7 @@ const isFolderActive = projectMenuOpen || isProjectRoute;
               >
                 <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-left">
-                  Active Project Na...
+                {projectName ?? 'Loading...'}
                 </span>
                 <ArrowUpIcon
                   className={cn(
