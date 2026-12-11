@@ -1,0 +1,16 @@
+type EpicsPageProps = {
+    params: Promise<{ projectId: string }>;
+  };
+  
+  export default async function ProjectEpicsPage({ params }: EpicsPageProps) {
+    const { projectId } = await params;
+  
+    return (
+      <div className="flex flex-1 flex-col gap-2 px-4 py-6 sm:px-0">
+        <h1 className="text-h1 text-primary-deep">Epics</h1>
+        <p className="text-body-lg text-text-secondary">
+          Project {projectId} — epics coming soon.
+        </p>
+      </div>
+    );
+  }
