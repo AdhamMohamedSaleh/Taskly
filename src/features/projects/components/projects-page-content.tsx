@@ -11,6 +11,7 @@ import { ProjectCard } from '@/features/projects/components/project-card';
 import { AddProjectCard } from '@/features/projects/components/add-project-card';
 import PlusIcon from '@/shared/assets/icons/plus.svg';
 import Link from 'next/link';
+import { Pagination } from '@/shared/ui/pagination';
 
 type Status = 'loading' | 'success' | 'empty' | 'error';
 
@@ -117,6 +118,8 @@ export function ProjectsPageContent() {
         <AddProjectCard />
       </div>
   
+      <Pagination className="sm:mt-20" />
+
       <Link
         href="/project/add"
         className="fixed right-4 bottom-24 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-r from-brand to-brand-bright text-surface shadow-md sm:hidden"
