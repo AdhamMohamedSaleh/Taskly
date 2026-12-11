@@ -55,7 +55,7 @@ export function CreateProjectForm() {
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="sm:mt-6 w-full max-w-2xl mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:shadow-card">
+    <div className="sm:mt-6 w-full max-w-[42%] mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:sm:shadow-xs">
       <div
   className={cn(
     'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
@@ -167,7 +167,7 @@ export function CreateProjectForm() {
         </form>
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg sm:rounded-t-none bg-sidebar sm:border border-border/20 sm:border-t-0 px-6 py-4 sm:py-6 sm:pl-6 sm:pr-9 max-sm:mx-6">
+      <div className="flex items-start gap-3 rounded-lg sm:rounded-t-none bg-sidebar sm:border-t-0 sm:border-border/20 px-6 py-4 sm:py-6 sm:pl-6 sm:pr-9 max-sm:mx-6">
       <ProTipIcon
   className="hidden sm:block mt-0.5 h-3.75 w-[11.25px] shrink-0 text-text-slate"
   aria-hidden
