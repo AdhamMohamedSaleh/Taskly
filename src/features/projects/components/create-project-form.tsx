@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
@@ -19,7 +20,8 @@ import AddProjectIcon from '@/shared/assets/icons/add-project.svg';
 export function CreateProjectForm() {
   const descriptionId = useId();
   const [serverError, setServerError] = useState<string | null>(null);
-
+  const router = useRouter();
+  
   const {
     register,
     handleSubmit,
@@ -40,8 +42,8 @@ export function CreateProjectForm() {
     setServerError(null);
     try {
       await createProject(values);
-      reset({ title: '', description: '' });
       toast.success('Project created successfully');
+router.push('/project');
     } catch (error) {
       setServerError(
         error instanceof Error
