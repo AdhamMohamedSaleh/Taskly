@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { CreateProjectForm } from '@/features/projects/components/create-project-form';
+import ArrowBreadcrumbIcon from '@/shared/assets/icons/arrow-breadcrumb.svg';
 
 export default function AddProjectPage() {
   return (
-    <div className="flex flex-1 flex-col gap-4 px-6 py-8 sm:px-10">
+    <div className="flex flex-1 flex-col gap-4">
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-label-md-2 uppercase"
+        className="hidden sm:flex items-center gap-2 text-label-md-2 uppercase"
       >
         <Link
           href="/project"
@@ -14,13 +15,14 @@ export default function AddProjectPage() {
         >
           Projects
         </Link>
-        <span className="text-text-secondary/60" aria-hidden>
-          &gt;
-        </span>
+        <ArrowBreadcrumbIcon
+          className="h-1.5 w-1 text-text-secondary"
+          aria-hidden
+        />
         <span className="text-primary-deep">Add New Project</span>
       </nav>
 
-      <h1 className="text-display-md text-primary-deep">Add New Project</h1>
+      <h1 className="text-display-md text-primary-deep hidden sm:block">Add New Project</h1>
 
       <CreateProjectForm />
     </div>
