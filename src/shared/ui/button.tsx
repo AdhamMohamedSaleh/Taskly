@@ -1,17 +1,22 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cn } from '../utils/cn';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'text';
-  fullWidth?: boolean;
-};
-
-const variants = {
+export const buttonVariants = {
   primary:
     'bg-linear-to-r from-brand to-brand-bright text-surface shadow-sm hover:opacity-90',
   secondary: 'bg-surface text-primary border border-border',
   text: 'bg-transparent text-brand',
 } as const;
+
+export type ButtonVariant = keyof typeof buttonVariants;
+
+export const buttonBaseClassName =
+  'inline-flex cursor-pointer items-center justify-center rounded-lg p-3 text-body-lg disabled:opacity-50';
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  fullWidth?: boolean;
+};
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -22,9 +27,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-lg p-3 text-body-lg',
-        'disabled:opacity-50',
-        variants[variant],
+        buttonBaseClassName,
+        buttonVariants[variant],
         fullWidth && 'w-full',
         className,
       )}
