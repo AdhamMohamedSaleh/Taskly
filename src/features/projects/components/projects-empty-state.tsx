@@ -8,7 +8,7 @@ export function ProjectsEmptyState() {
       <Image
         src={noProjectsImage}
         alt=""
-        width={280}
+        width={288}
         height={288}
         className="aspect-288/288"
         priority

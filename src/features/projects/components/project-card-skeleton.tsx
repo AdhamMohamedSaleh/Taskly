@@ -14,7 +14,7 @@ export function ProjectCardSkeleton() {
   export function ProjectListSkeleton() {
     return (
       <div
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-6 sm:grid-cols-3"
         aria-busy="true"
         aria-label="Loading projects"
       >

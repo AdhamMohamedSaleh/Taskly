@@ -7,6 +7,10 @@ import type { Project } from '@/features/projects/types/project';
 import { ProjectListSkeleton } from '@/features/projects/components/project-card-skeleton';
 import { ProjectsEmptyState } from '@/features/projects/components/projects-empty-state';
 import { ButtonLink } from '@/shared/ui/button-link';
+import { ProjectCard } from '@/features/projects/components/project-card';
+import { AddProjectCard } from '@/features/projects/components/add-project-card';
+import PlusIcon from '@/shared/assets/icons/plus.svg';
+import Link from 'next/link';
 
 type Status = 'loading' | 'success' | 'empty' | 'error';
 
@@ -50,10 +54,10 @@ export function ProjectsPageContent() {
   if (status === 'loading') {
     return (
       <div className="flex flex-1 flex-col gap-8 px-4 py-6 sm:px-0">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="text-display-md text-primary-deep">Projects</h1>
-            <p className="text-body-md-2 text-text-secondary">
+            <h1 className="text-h1 text-primary-deep">Projects</h1>
+            <p className="text-body-lg text-text-secondary">
               Manage and curate your projects.
             </p>
           </div>
@@ -88,13 +92,12 @@ export function ProjectsPageContent() {
     );
   }
 
-  // Temporary success shell — cards come in the next step
   return (
-    <div className="flex flex-1 flex-col gap-8 px-4 py-6 sm:px-0">
-      <div className="flex items-start justify-between gap-4">
+    <div className="relative flex flex-1 flex-col gap-10 px-4 py-6 sm:px-0">
+      <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-display-md text-primary-deep">Projects</h1>
-          <p className="text-body-md-2 text-text-secondary">
+          <h1 className="text-h1 text-primary-deep">Projects</h1>
+          <p className="text-body-lg text-text-secondary">
             Manage and curate your projects.
           </p>
         </div>
@@ -106,9 +109,21 @@ export function ProjectsPageContent() {
           Create New Project
         </ButtonLink>
       </div>
-      <p className="text-body-md text-text-slate">
-        Loaded {projects.length} project{projects.length === 1 ? '' : 's'}.
-      </p>
+  
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
+        <AddProjectCard />
+      </div>
+  
+      <Link
+        href="/project/add"
+        className="fixed right-4 bottom-24 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-r from-brand to-brand-bright text-surface shadow-md sm:hidden"
+        aria-label="Create new project"
+      >
+        <PlusIcon className="h-5 w-5 text-surface" aria-hidden />
+      </Link>
     </div>
   );
 }
