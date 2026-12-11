@@ -55,7 +55,7 @@ export function CreateProjectForm() {
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="sm:mt-6 w-full max-w-[42%] mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:sm:shadow-xs">
+    <div className="sm:mt-6 w-full max-w-[42%] mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:shadow-xs">
       <div
   className={cn(
     'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
