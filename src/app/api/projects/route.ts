@@ -46,6 +46,58 @@ async function resolveAccessToken() {
   }
 }
 
+export async function GET() {
+  const accessToken = await resolveAccessToken();
+
+  if (!accessToken) {
+    return NextResponse.json(
+      { message: 'You are not logged in.' },
+      { status: 401 },
+    );
+  }
+
+  try {
+    const { url, anonKey } = getSupabaseConfig();
+
+    let response: Response;
+    try {
+      response = await fetch(`${url}/rest/v1/projects?select=*&order=created_at.desc`, {
+        method: 'GET',
+        headers: supabaseAuthHeaders(anonKey, accessToken),
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          message:
+            'Unable to reach the server. Please check your connection and try again.',
+        },
+        { status: 503 },
+      );
+    }
+
+    const data = await parseJsonSafe(response);
+
+    if (!response.ok) {
+      return NextResponse.json(
+        {
+          message: getApiErrorMessage(
+            data,
+            'Unable to load projects. Please try again.',
+          ),
+        },
+        { status: response.status },
+      );
+    }
+
+    return NextResponse.json(data);
+  } catch {
+    return NextResponse.json(
+      { message: 'Unable to load projects. Please try again.' },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(request: Request) {
   const accessToken = await resolveAccessToken();
 
