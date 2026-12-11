@@ -19,7 +19,7 @@ export function AppShell({ children }: AppShellProps) {
       <AppDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppNavbar onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex flex-1 flex-col px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-6">
+        <main className="flex flex-1 flex-col bg-background px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-6">
           {children}
         </main>
         <AppBottomNav />
