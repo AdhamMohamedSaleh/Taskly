@@ -1,6 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { Button } from '@/shared/ui/button';
+import { ButtonLink } from '@/shared/ui/button-link';
 import noProjectsImage from '@/shared/assets/images/no-projects.jpg';
 
 export default function ProjectPage() {
@@ -21,14 +20,9 @@ export default function ProjectPage() {
           architectural workspace to begin tracking tasks and epics.
         </p>
       </div>
-      <Button variant="primary" className="px-6">
-        <Link
-          href="/project/add"
-          className="inline-flex w-full items-center justify-center"
-        >
-          Create New Project
-        </Link>
-      </Button>
+      <ButtonLink href="/project/add" variant="primary" className="px-6">
+  Create New Project
+</ButtonLink>
     </div>
   );
 }
