@@ -7,7 +7,6 @@ export function AppToaster() {
     <Toaster
       position="top-center"
       richColors
-      closeButton
       toastOptions={{
         classNames: {
           toast: 'text-body-sm',
