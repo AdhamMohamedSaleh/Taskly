@@ -1,10 +1,15 @@
-export default function Home() {
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 bg-background">
-      <h1 className="text-h1 text-primary">Taskly</h1>
-      <p className="text-body-md-2 text-text-secondary">
-        Project setup is ready.
-      </p>
-    </main>
-  );
+import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+} from '@/features/auth/lib/auth-cookie-shared';
+
+export default async function Home() {
+  const store = await cookies();
+  const hasSession =
+    Boolean(store.get(ACCESS_COOKIE)?.value) ||
+    Boolean(store.get(REFRESH_COOKIE)?.value);
+
+  redirect(hasSession ? '/project' : '/login');
 }
