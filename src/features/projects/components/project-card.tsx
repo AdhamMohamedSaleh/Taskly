@@ -26,7 +26,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </Link>
 
       <div className="mt-auto flex flex-col gap-4 pt-4">
-        <div className="flex items-center gap-x-3.5 gap-y-2 text-primary-deep">
+        <div className="flex max-xl:flex-wrap items-center gap-x-3.5 gap-y-2 text-primary-deep">
           <Link
             href={href}
             className="inline-flex items-center gap-1 text-micro text-primary-deep"
