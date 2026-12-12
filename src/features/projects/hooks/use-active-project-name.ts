@@ -4,25 +4,27 @@ import { useEffect, useState } from 'react';
 import { getProjectById } from '@/features/projects/services/get-project-by-id.service';
 
 export function useActiveProjectName(projectId: string | null) {
-  const [name, setName] = useState<string | null>(null);
+  const [project, setProject] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!projectId) {
-      setName(null);
       return;
     }
 
     let cancelled = false;
 
     void getProjectById(projectId)
-      .then((project) => {
+      .then((data) => {
         if (!cancelled) {
-          setName(project.name);
+          setProject({ id: projectId, name: data.name });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setName(null);
+          setProject(null);
         }
       });
 
@@ -31,5 +33,9 @@ export function useActiveProjectName(projectId: string | null) {
     };
   }, [projectId]);
 
-  return name;
+  if (!projectId || project?.id !== projectId) {
+    return null;
+  }
+
+  return project.name;
 }
