@@ -23,7 +23,7 @@ export function ProjectsPageContent() {
 
   const loadProjects = useCallback(async () => {
     setStatus('loading');
-  
+
     try {
       const data = await getProjects();
       setProjects(data);
@@ -37,14 +37,14 @@ export function ProjectsPageContent() {
         router.replace('/login');
         return;
       }
-  
+
       setStatus('error');
     }
   }, [router]);
-  
+
   useEffect(() => {
     let cancelled = false;
-  
+
     async function fetchProjects() {
       try {
         const data = await getProjects();
@@ -68,9 +68,9 @@ export function ProjectsPageContent() {
         setStatus('error');
       }
     }
-  
+
     void fetchProjects();
-  
+
     return () => {
       cancelled = true;
     };
@@ -78,7 +78,7 @@ export function ProjectsPageContent() {
 
   if (status === 'loading') {
     return (
-      <div className="relative flex flex-1 flex-col gap-6 sm:gap-10 p-6 sm:py-2 sm:px-0">
+      <div className="relative flex flex-1 flex-col gap-6 p-6 sm:gap-10 sm:px-0 sm:py-2">
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-h1 text-primary-deep">Projects</h1>
@@ -101,10 +101,13 @@ export function ProjectsPageContent() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
         <div className="flex flex-col items-center gap-6">
-          <div className="flex px-4.5 py-5 items-center justify-center rounded-xl bg-error-light">
-            <WrongIcon className="h-[24.75px] w-[27.5px] text-error" aria-hidden />
+          <div className="flex items-center justify-center rounded-xl bg-error-light px-4.5 py-5">
+            <WrongIcon
+              className="h-[24.75px] w-[27.5px] text-error"
+              aria-hidden
+            />
           </div>
-  
+
           <div className="flex max-w-[42%] flex-col items-center gap-2">
             <h1 className="text-h3 text-primary-deep">Something went wrong</h1>
             <p className="text-body-lg text-text-secondary">
@@ -112,11 +115,11 @@ export function ProjectsPageContent() {
               Please try again in a moment.
             </p>
           </div>
-  
+
           <button
             type="button"
             onClick={() => void loadProjects()}
-            className="bg-primary-deep hover:bg-primary-deep/90 text-surface cursor-pointer text-label-lg rounded-xs px-6 py-2.5"
+            className="cursor-pointer rounded-xs bg-primary-deep px-6 py-2.5 text-label-lg text-surface hover:bg-primary-deep/90"
           >
             Retry Connection
           </button>
@@ -126,7 +129,7 @@ export function ProjectsPageContent() {
   }
 
   return (
-    <div className="relative flex flex-1 flex-col gap-6 sm:gap-10 p-6 sm:py-2 sm:px-0">
+    <div className="relative flex flex-1 flex-col gap-6 p-6 sm:gap-10 sm:px-0 sm:py-2">
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-h1 text-primary-deep">Projects</h1>
@@ -142,23 +145,23 @@ export function ProjectsPageContent() {
           Create New Project
         </ButtonLink>
       </div>
-  
+
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
         <AddProjectCard />
       </div>
-  
+
       <Pagination className="sm:mt-20" />
 
       <Link
-  href="/project/add"
-  className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-bright shadow-md sm:hidden"
-  aria-label="Create new project"
->
-  <CreateIcon className="h-3.5 w-3.5" aria-hidden />
-</Link>
+        href="/project/add"
+        className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-bright shadow-md sm:hidden"
+        aria-label="Create new project"
+      >
+        <CreateIcon className="h-3.5 w-3.5" aria-hidden />
+      </Link>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function CreateProjectForm() {
   const descriptionId = useId();
   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
-  
+
   const {
     register,
     handleSubmit,
@@ -42,7 +42,7 @@ export function CreateProjectForm() {
     try {
       await createProject(values);
       toast.success('Project created successfully');
-router.push('/project');
+      router.push('/project');
     } catch (error) {
       setServerError(
         error instanceof Error
@@ -56,31 +56,36 @@ router.push('/project');
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="sm:mt-6 w-full max-w-[42%] mx-auto rounded-lg sm:border border-border/20 bg-background-alt sm:shadow-xs">
+    <div className="mx-auto w-full max-w-[42%] rounded-lg border-border/20 bg-background-alt sm:mt-6 sm:border sm:shadow-xs">
       <div
-  className={cn(
-    'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
-    serverError ? 'pb-0' : 'pb-12',
-  )}
->
-  <div className="flex items-center gap-4 max-sm:mb-8">
-    <AddProjectIcon className="hidden sm:block h-11 w-11.5 shrink-0" aria-hidden />
-    <div className="flex min-w-0 flex-col">
-      <h2 className="text-h2 text-primary-deep">Initialize New Project</h2>
-      <p className="text-body-md-2 text-text-slate">
-        Define the scope and foundational details of your project.
-      </p>
-    </div>
-  </div>
-  <div
-  role="separator"
-  className="hidden sm:block mt-10 mb-8 -mx-6 border-t border-border/20 sm:-mx-8"
-/>
-  <form
-    onSubmit={handleSubmit(onSubmit)}
-    noValidate
-    className="flex flex-col gap-8"
-  >
+        className={cn(
+          'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
+          serverError ? 'pb-0' : 'pb-12',
+        )}
+      >
+        <div className="flex items-center gap-4 max-sm:mb-8">
+          <AddProjectIcon
+            className="hidden h-11 w-11.5 shrink-0 sm:block"
+            aria-hidden
+          />
+          <div className="flex min-w-0 flex-col">
+            <h2 className="text-h2 text-primary-deep">
+              Initialize New Project
+            </h2>
+            <p className="text-body-md-2 text-text-slate">
+              Define the scope and foundational details of your project.
+            </p>
+          </div>
+        </div>
+        <div
+          role="separator"
+          className="-mx-6 mt-10 mb-8 hidden border-t border-border/20 sm:-mx-8 sm:block"
+        />
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-8"
+        >
           <div className="[&_label]:tracking-[0.55px] [&_label]:uppercase">
             <Input
               label={
@@ -102,7 +107,9 @@ router.push('/project');
               >
                 Description
               </label>
-              <span className="text-caption-2 text-text-slate/60">Optional</span>
+              <span className="text-caption-2 text-text-slate/60">
+                Optional
+              </span>
             </div>
             <textarea
               id={descriptionId}
@@ -140,46 +147,46 @@ router.push('/project');
           </div>
 
           <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-  <ButtonLink
-    href="/project"
-    variant="text"
-    className="px-6 text-label-lg sm:text-label-md text-primary-deep sm:text-text-slate sm:justify-start"
-  >
-    Back
-  </ButtonLink>
-  <Button
-    type="submit"
-    disabled={isSubmitting}
-    variant="primary"
-    className="px-6"
-  >
-    {isSubmitting ? 'Creating...' : 'Create Project'}
-  </Button>
-</div>
+            <ButtonLink
+              href="/project"
+              variant="text"
+              className="px-6 text-label-lg text-primary-deep sm:justify-start sm:text-label-md sm:text-text-slate"
+            >
+              Back
+            </ButtonLink>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              variant="primary"
+              className="px-6"
+            >
+              {isSubmitting ? 'Creating...' : 'Create Project'}
+            </Button>
+          </div>
 
-{serverError ? (
-  <p
-    role="alert"
-    className="sm:mt-8 mb-8 text-center text-body-sm text-error sm:mb-12"
-  >
-    {serverError}
-  </p>
-) : null}
+          {serverError ? (
+            <p
+              role="alert"
+              className="mb-8 text-center text-body-sm text-error sm:mt-8 sm:mb-12"
+            >
+              {serverError}
+            </p>
+          ) : null}
         </form>
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg sm:rounded-t-none bg-sidebar sm:border-t-0 sm:border-border/20 px-6 py-4 sm:py-6 sm:pl-6 sm:pr-9 max-sm:mx-6">
-      <ProTipIcon
-  className="hidden sm:block mt-0.5 h-3.75 w-[11.25px] shrink-0 text-text-slate"
-  aria-hidden
-/>
-<p className="flex flex-col gap-2 text-body-sm-2 text-text-slate sm:flex-row sm:gap-0.5">
-  <span className="font-bold leading-[19.5px]">Pro Tip:</span>
-  <span>
-    You can invite project members and assign epics immediately after the
-    initial creation process.
-  </span>
-</p>
+      <div className="flex items-start gap-3 rounded-lg bg-sidebar px-6 py-4 max-sm:mx-6 sm:rounded-t-none sm:border-t-0 sm:border-border/20 sm:py-6 sm:pr-9 sm:pl-6">
+        <ProTipIcon
+          className="mt-0.5 hidden h-3.75 w-[11.25px] shrink-0 text-text-slate sm:block"
+          aria-hidden
+        />
+        <p className="flex flex-col gap-2 text-body-sm-2 text-text-slate sm:flex-row sm:gap-0.5">
+          <span className="leading-[19.5px] font-bold">Pro Tip:</span>
+          <span>
+            You can invite project members and assign epics immediately after
+            the initial creation process.
+          </span>
+        </p>
       </div>
     </div>
   );

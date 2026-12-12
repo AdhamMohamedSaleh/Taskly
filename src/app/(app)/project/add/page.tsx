@@ -7,7 +7,7 @@ export default function AddProjectPage() {
     <div className="flex flex-1 flex-col gap-4">
       <nav
         aria-label="Breadcrumb"
-        className="hidden sm:flex items-center gap-2 text-label-md-2 uppercase"
+        className="hidden items-center gap-2 text-label-md-2 uppercase sm:flex"
       >
         <Link
           href="/project"
@@ -22,7 +22,9 @@ export default function AddProjectPage() {
         <span className="text-primary-deep">Add New Project</span>
       </nav>
 
-      <h1 className="text-display-md text-primary-deep hidden sm:block">Add New Project</h1>
+      <h1 className="hidden text-display-md text-primary-deep sm:block">
+        Add New Project
+      </h1>
 
       <CreateProjectForm />
     </div>

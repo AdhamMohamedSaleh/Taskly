@@ -61,10 +61,13 @@ export async function GET() {
 
     let response: Response;
     try {
-      response = await fetch(`${url}/rest/v1/projects?select=*&order=created_at.desc`, {
-        method: 'GET',
-        headers: supabaseAuthHeaders(anonKey, accessToken),
-      });
+      response = await fetch(
+        `${url}/rest/v1/projects?select=*&order=created_at.desc`,
+        {
+          method: 'GET',
+          headers: supabaseAuthHeaders(anonKey, accessToken),
+        },
+      );
     } catch {
       return NextResponse.json(
         {

@@ -55,9 +55,9 @@ export function AppBottomNav() {
       <ul className="flex items-center justify-center gap-10 px-7 py-3.75">
         {links.map(({ label, href, icon: Icon, iconClassName }) => {
           const isActive =
-          label === 'Projects'
-            ? pathname === '/project' || pathname === '/project/add'
-            : projectId !== null && pathname === href;
+            label === 'Projects'
+              ? pathname === '/project' || pathname === '/project/add'
+              : projectId !== null && pathname === href;
 
           return (
             <li key={label} className="flex-1">

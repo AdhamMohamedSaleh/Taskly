@@ -1,4 +1,7 @@
-import { parseJsonSafe, getApiErrorMessage } from '@/features/auth/lib/api-error';
+import {
+  parseJsonSafe,
+  getApiErrorMessage,
+} from '@/features/auth/lib/api-error';
 
 export type ProjectSummary = {
   id: string;

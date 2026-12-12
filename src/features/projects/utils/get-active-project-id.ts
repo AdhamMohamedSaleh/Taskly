@@ -1,5 +1,4 @@
-const PROJECT_SECTION =
-  /^(epics|tasks|members|edit)$/;
+const PROJECT_SECTION = /^(epics|tasks|members|edit)$/;
 
 export function getActiveProjectId(pathname: string): string | null {
   const segments = pathname.split('/').filter(Boolean);

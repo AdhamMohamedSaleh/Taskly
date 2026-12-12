@@ -69,64 +69,64 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
         </nav>
 
         {projectId ? (
-<div className="mt-4 px-4">
-  <div className="border-t border-black/10 pt-4">
-    <div className="overflow-hidden rounded-md bg-surface">
-              <button
-                type="button"
-                onClick={() => setProjectOpen((value) => !value)}
-                aria-expanded={projectOpen}
-                className={cn(
-                  'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
-                  projectOpen ? 'rounded-t-md' : 'rounded-md',
-                )}
-              >
-                <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
-                <span className="min-w-0 flex-1 truncate text-left">
-                  {projectName ?? 'Loading...'}
-                </span>
-                <ArrowUpIcon
+          <div className="mt-4 px-4">
+            <div className="border-t border-black/10 pt-4">
+              <div className="overflow-hidden rounded-md bg-surface">
+                <button
+                  type="button"
+                  onClick={() => setProjectOpen((value) => !value)}
+                  aria-expanded={projectOpen}
                   className={cn(
-                    'h-6 w-6 shrink-0 text-text-gray transition-transform',
-                    !projectOpen && 'rotate-180',
+                    'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
+                    projectOpen ? 'rounded-t-md' : 'rounded-md',
                   )}
-                  aria-hidden
-                />
-              </button>
+                >
+                  <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-left">
+                    {projectName ?? 'Loading...'}
+                  </span>
+                  <ArrowUpIcon
+                    className={cn(
+                      'h-6 w-6 shrink-0 text-text-gray transition-transform',
+                      !projectOpen && 'rotate-180',
+                    )}
+                    aria-hidden
+                  />
+                </button>
 
-              {projectOpen ? (
-                <div className="flex flex-col gap-1 p-2">
-                  {projectLinks.map(
-                    ({ label, href, icon: Icon, iconClassName }) => {
-                      const isActive = pathname === href;
+                {projectOpen ? (
+                  <div className="flex flex-col gap-1 p-2">
+                    {projectLinks.map(
+                      ({ label, href, icon: Icon, iconClassName }) => {
+                        const isActive = pathname === href;
 
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={onClose}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={cn(
-                            'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
-                            isActive
-                              ? 'bg-background-alt'
-                              : 'rounded-full hover:bg-sidebar',
-                          )}
-                        >
-                          <Icon
-                            className={cn(iconClassName, 'shrink-0')}
-                            aria-hidden
-                          />
-                          {label}
-                        </Link>
-                      );
-                    },
-                  )}
-                </div>
-              ) : null}
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            onClick={onClose}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={cn(
+                              'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
+                              isActive
+                                ? 'bg-background-alt'
+                                : 'rounded-full hover:bg-sidebar',
+                            )}
+                          >
+                            <Icon
+                              className={cn(iconClassName, 'shrink-0')}
+                              aria-hidden
+                            />
+                            {label}
+                          </Link>
+                        );
+                      },
+                    )}
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
         ) : null}
         <div className="mt-auto px-4 py-3">
           <button

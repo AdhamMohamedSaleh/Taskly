@@ -50,78 +50,81 @@ export function Pagination({
   const items = getPageItems(currentPage, totalPages);
 
   const cellClassName =
-  'flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border/30 text-body-md';
+    'flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border/30 text-body-md';
 
-return (
-  <nav
-    aria-label="Pagination"
-    className={cn('flex items-center justify-end gap-2', className)}
-  >
-    <ul className="flex items-center gap-2">
-      <li>
-        <button
-          type="button"
-          aria-label="Previous page"
-          disabled={currentPage <= 1}
-          onClick={() => onPageChange?.(currentPage - 1)}
-          className={cn(
-            cellClassName,
-            'cursor-pointer text-text-secondary disabled:cursor-not-allowed',
-          )}
-        >
-          <ArrowBreadcrumbIcon
-            className="h-1.75 w-1 rotate-180 text-text-secondary"
-            aria-hidden
-          />
-        </button>
-      </li>
-
-      {items.map((item, index) =>
-        item === 'ellipsis' ? (
-          <li key={`ellipsis-${index}`}>
-            <span
-              className={cn(cellClassName, 'text-text-secondary')}
+  return (
+    <nav
+      aria-label="Pagination"
+      className={cn('flex items-center justify-end gap-2', className)}
+    >
+      <ul className="flex items-center gap-2">
+        <li>
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={currentPage <= 1}
+            onClick={() => onPageChange?.(currentPage - 1)}
+            className={cn(
+              cellClassName,
+              'cursor-pointer text-text-secondary disabled:cursor-not-allowed',
+            )}
+          >
+            <ArrowBreadcrumbIcon
+              className="h-1.75 w-1 rotate-180 text-text-secondary"
               aria-hidden
-            >
-              …
-            </span>
-          </li>
-        ) : (
-          <li key={item}>
-            <button
-              type="button"
-              aria-label={`Page ${item}`}
-              aria-current={item === currentPage ? 'page' : undefined}
-              onClick={() => onPageChange?.(item)}
-              className={cn(
-                cellClassName,
-                'cursor-pointer',
-                item === currentPage
-                  ? 'border-transparent bg-primary-deep text-surface'
-                  : 'text-text-secondary',
-              )}
-            >
-              {item}
-            </button>
-          </li>
-        ),
-      )}
+            />
+          </button>
+        </li>
 
-      <li>
-        <button
-          type="button"
-          aria-label="Next page"
-          disabled={currentPage >= totalPages}
-          onClick={() => onPageChange?.(currentPage + 1)}
-          className={cn(
-            cellClassName,
-            'cursor-pointer text-text-secondary disabled:cursor-not-allowed disabled:opacity-40',
-          )}
-        >
-          <ArrowBreadcrumbIcon className="h-1.75 w-1 text-text-secondary" aria-hidden />
-        </button>
-      </li>
-    </ul>
-  </nav>
-);
+        {items.map((item, index) =>
+          item === 'ellipsis' ? (
+            <li key={`ellipsis-${index}`}>
+              <span
+                className={cn(cellClassName, 'text-text-secondary')}
+                aria-hidden
+              >
+                …
+              </span>
+            </li>
+          ) : (
+            <li key={item}>
+              <button
+                type="button"
+                aria-label={`Page ${item}`}
+                aria-current={item === currentPage ? 'page' : undefined}
+                onClick={() => onPageChange?.(item)}
+                className={cn(
+                  cellClassName,
+                  'cursor-pointer',
+                  item === currentPage
+                    ? 'border-transparent bg-primary-deep text-surface'
+                    : 'text-text-secondary',
+                )}
+              >
+                {item}
+              </button>
+            </li>
+          ),
+        )}
+
+        <li>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange?.(currentPage + 1)}
+            className={cn(
+              cellClassName,
+              'cursor-pointer text-text-secondary disabled:cursor-not-allowed disabled:opacity-40',
+            )}
+          >
+            <ArrowBreadcrumbIcon
+              className="h-1.75 w-1 text-text-secondary"
+              aria-hidden
+            />
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
 }

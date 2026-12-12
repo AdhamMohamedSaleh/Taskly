@@ -60,32 +60,32 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {rightElement}
         </div>
         {hasError ? (
-  errorMessages.length === 1 ? (
-    <p
-      id={`${inputId}-error`}
-      className="flex items-center gap-1.5 text-body-sm text-error"
-      role="alert"
-    >
-      <ExclamationIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      {errorMessages[0]}
-    </p>
-  ) : (
-    <ul
-      id={`${inputId}-error`}
-      className="flex flex-col gap-1 text-body-sm text-error"
-      role="alert"
-    >
-      {errorMessages.map((message) => (
-        <li key={message} className="flex items-center gap-1.5">
-          <ExclamationIcon
-            className="h-3.5 w-3.5 shrink-0"
-            aria-hidden
-          />
-          {message}
-        </li>
-      ))}
-    </ul>
-  )
+          errorMessages.length === 1 ? (
+            <p
+              id={`${inputId}-error`}
+              className="flex items-center gap-1.5 text-body-sm text-error"
+              role="alert"
+            >
+              <ExclamationIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              {errorMessages[0]}
+            </p>
+          ) : (
+            <ul
+              id={`${inputId}-error`}
+              className="flex flex-col gap-1 text-body-sm text-error"
+              role="alert"
+            >
+              {errorMessages.map((message) => (
+                <li key={message} className="flex items-center gap-1.5">
+                  <ExclamationIcon
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  {message}
+                </li>
+              ))}
+            </ul>
+          )
         ) : helper ? (
           <p id={`${inputId}-helper`} className="text-caption-2 text-border">
             {helper}

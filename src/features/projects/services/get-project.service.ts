@@ -1,4 +1,7 @@
-import { parseJsonSafe, getApiErrorMessage } from '@/features/auth/lib/api-error';
+import {
+  parseJsonSafe,
+  getApiErrorMessage,
+} from '@/features/auth/lib/api-error';
 import type { Project } from '@/features/projects/types/project';
 
 export async function getProjects(): Promise<Project[]> {

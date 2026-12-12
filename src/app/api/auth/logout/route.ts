@@ -46,10 +46,7 @@ export async function POST() {
       const data = await parseJsonSafe(response);
       return NextResponse.json(
         {
-          message: getApiErrorMessage(
-            data,
-            'Logout failed, please try again.',
-          ),
+          message: getApiErrorMessage(data, 'Logout failed, please try again.'),
         },
         { status: response.status },
       );
