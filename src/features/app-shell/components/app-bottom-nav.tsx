@@ -55,9 +55,9 @@ export function AppBottomNav() {
       <ul className="flex items-center justify-center gap-10 px-7 py-3.75">
         {links.map(({ label, href, icon: Icon, iconClassName }) => {
           const isActive =
-            label === 'Projects'
-              ? pathname === '/project' || pathname === '/project/add'
-              : pathname === href;
+          label === 'Projects'
+            ? pathname === '/project' || pathname === '/project/add'
+            : projectId !== null && pathname === href;
 
           return (
             <li key={label} className="flex-1">
@@ -65,8 +65,10 @@ export function AppBottomNav() {
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 text-micro-2',
-                  isActive ? 'text-primary-deep' : 'text-primary/70',
+                  'flex flex-col items-center gap-0.5',
+                  isActive
+                    ? 'text-micro text-primary-deep'
+                    : 'text-micro-2 text-primary/70',
                 )}
               >
                 <Icon className={cn(iconClassName, 'shrink-0')} aria-hidden />
