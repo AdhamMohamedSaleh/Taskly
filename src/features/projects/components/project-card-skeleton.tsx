@@ -1,7 +1,7 @@
 export function ProjectCardSkeleton() {
     return (
       <div
-        className="flex flex-col gap-4 rounded-lg p-6"
+        className="flex flex-col gap-4 rounded-lg border border-border/20 bg-background-alt p-6 shadow-xs"
         aria-hidden
       >
         <div className="h-32 w-full animate-pulse rounded-md bg-highlight-pale" />
