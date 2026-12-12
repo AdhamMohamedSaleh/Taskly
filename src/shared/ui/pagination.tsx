@@ -66,11 +66,11 @@ return (
           onClick={() => onPageChange?.(currentPage - 1)}
           className={cn(
             cellClassName,
-            'cursor-pointer text-text-secondary disabled:cursor-not-allowed disabled:opacity-40',
+            'cursor-pointer text-text-secondary disabled:cursor-not-allowed',
           )}
         >
           <ArrowBreadcrumbIcon
-            className="h-1.75 w-[4.3px] rotate-180 text-text-secondary"
+            className="h-1.75 w-1 rotate-180 text-text-secondary"
             aria-hidden
           />
         </button>
@@ -118,7 +118,7 @@ return (
             'cursor-pointer text-text-secondary disabled:cursor-not-allowed disabled:opacity-40',
           )}
         >
-          <ArrowBreadcrumbIcon className="h-1.5 w-1 text-text-secondary" aria-hidden />
+          <ArrowBreadcrumbIcon className="h-1.75 w-1 text-text-secondary" aria-hidden />
         </button>
       </li>
     </ul>
