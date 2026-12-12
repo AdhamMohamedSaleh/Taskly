@@ -78,7 +78,7 @@ export function ProjectsPageContent() {
 
   if (status === 'loading') {
     return (
-      <div className="flex flex-1 flex-col gap-8 px-4 py-6 sm:px-0">
+      <div className="relative flex flex-1 flex-col gap-6 sm:gap-10 p-6 sm:py-2 sm:px-0">
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-h1 text-primary-deep">Projects</h1>
