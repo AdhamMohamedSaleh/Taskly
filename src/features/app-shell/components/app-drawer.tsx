@@ -9,11 +9,11 @@ import LogoutIcon from '@/shared/assets/icons/logout.svg';
 import CloseIcon from '@/shared/assets/icons/close.svg';
 import FolderIcon from '@/shared/assets/icons/folder.svg';
 import ArrowUpIcon from '@/shared/assets/icons/arrow-up.svg';
-import {
-  NAV_LINKS,
-  PROJECT_LINKS,
-} from '@/features/app-shell/components/app-sidebar';
+import { NAV_LINKS } from '@/features/app-shell/components/app-sidebar';
 import { useLogout } from '@/features/auth/hooks/use-logout';
+import { getActiveProjectId } from '@/features/projects/utils/get-active-project-id';
+import { getProjectLinks } from '@/features/projects/utils/get-project-links';
+import { useActiveProjectName } from '@/features/projects/hooks/use-active-project-name';
 
 type AppDrawerProps = {
   open: boolean;
@@ -24,7 +24,9 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
   const pathname = usePathname();
   const [projectOpen, setProjectOpen] = useState(true);
   const { logout, isLoggingOut } = useLogout();
-
+  const projectId = getActiveProjectId(pathname);
+  const projectLinks = projectId ? getProjectLinks(projectId) : [];
+  const projectName = useActiveProjectName(projectId);
   if (!open) return null;
 
   return (
@@ -66,64 +68,66 @@ export function AppDrawer({ open, onClose }: AppDrawerProps) {
           })}
         </nav>
 
-        <div className="mt-4 px-4">
-          <div className="border-t border-black/10 pt-4">
-            <div className="overflow-hidden rounded-md bg-surface">
-              <button
-                type="button"
-                onClick={() => setProjectOpen((value) => !value)}
-                aria-expanded={projectOpen}
-                className={cn(
-                  'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
-                  projectOpen ? 'rounded-t-md' : 'rounded-md',
-                )}
-              >
-                <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
-                <span className="min-w-0 flex-1 truncate text-left">
-                  Active Project Na...
-                </span>
-                <ArrowUpIcon
+        {projectId ? (
+          <div className="mt-4 px-4">
+            <div className="border-t border-black/10 pt-4">
+              <div className="overflow-hidden rounded-md bg-surface">
+                <button
+                  type="button"
+                  onClick={() => setProjectOpen((value) => !value)}
+                  aria-expanded={projectOpen}
                   className={cn(
-                    'h-6 w-6 shrink-0 text-text-gray transition-transform',
-                    !projectOpen && 'rotate-180',
+                    'flex h-12 w-full cursor-pointer items-center gap-3 bg-input p-3 text-label-md text-primary-deep',
+                    projectOpen ? 'rounded-t-md' : 'rounded-md',
                   )}
-                  aria-hidden
-                />
-              </button>
+                >
+                  <FolderIcon className="block h-5 w-5 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-left">
+                    {projectName ?? 'Loading...'}
+                  </span>
+                  <ArrowUpIcon
+                    className={cn(
+                      'h-6 w-6 shrink-0 text-text-gray transition-transform',
+                      !projectOpen && 'rotate-180',
+                    )}
+                    aria-hidden
+                  />
+                </button>
 
-              {projectOpen ? (
-                <div className="flex flex-col gap-1 p-2">
-                  {PROJECT_LINKS.map(
-                    ({ label, href, icon: Icon, iconClassName }) => {
-                      const isActive = pathname === href;
+                {projectOpen ? (
+                  <div className="flex flex-col gap-1 p-2">
+                    {projectLinks.map(
+                      ({ label, href, icon: Icon, iconClassName }) => {
+                        const isActive = pathname === href;
 
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={onClose}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={cn(
-                            'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
-                            isActive
-                              ? 'bg-background-alt'
-                              : 'rounded-full hover:bg-sidebar',
-                          )}
-                        >
-                          <Icon
-                            className={cn(iconClassName, 'shrink-0')}
-                            aria-hidden
-                          />
-                          {label}
-                        </Link>
-                      );
-                    },
-                  )}
-                </div>
-              ) : null}
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            onClick={onClose}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={cn(
+                              'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
+                              isActive
+                                ? 'bg-background-alt'
+                                : 'rounded-full hover:bg-sidebar',
+                            )}
+                          >
+                            <Icon
+                              className={cn(iconClassName, 'shrink-0')}
+                              aria-hidden
+                            />
+                            {label}
+                          </Link>
+                        );
+                      },
+                    )}
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
+        ) : null}
         <div className="mt-auto px-4 py-3">
           <button
             type="button"

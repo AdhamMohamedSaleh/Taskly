@@ -7,9 +7,10 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from '../utils/cn';
+import ExclamationIcon from '@/shared/assets/icons/exclamation.svg';
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string;
+  label: ReactNode;
   error?: string | string[];
   helper?: string;
   rightElement?: ReactNode;
@@ -27,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const hasError = errorMessages.length > 0;
 
     return (
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-2">
         <div className="flex items-center justify-between">
           <label htmlFor={inputId} className="text-caption text-text-slate">
             {label}
@@ -62,9 +63,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           errorMessages.length === 1 ? (
             <p
               id={`${inputId}-error`}
-              className="text-body-sm text-error"
+              className="flex items-center gap-1.5 text-body-sm text-error"
               role="alert"
             >
+              <ExclamationIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {errorMessages[0]}
             </p>
           ) : (
@@ -74,7 +76,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               role="alert"
             >
               {errorMessages.map((message) => (
-                <li key={message}>{message}</li>
+                <li key={message} className="flex items-center gap-1.5">
+                  <ExclamationIcon
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  {message}
+                </li>
               ))}
             </ul>
           )

@@ -41,7 +41,9 @@ export async function signUp(values: SignUpValues) {
   const data = await parseJsonSafe(response);
 
   if (!response.ok) {
-    throw new Error(getApiErrorMessage(data, 'Registration failed'));
+    throw new Error(
+      getApiErrorMessage(data, 'Registration failed. Please try again.'),
+    );
   }
 
   return data;
