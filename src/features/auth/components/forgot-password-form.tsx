@@ -24,74 +24,23 @@ function formatMmSs(totalSeconds: number) {
   return `${minutes}:${seconds}`;
 }
 
-const COOLDOWN_KEY = 'taskly-reset-cooldown';
-
-type ResetCooldown = {
-  email: string;
-  resendCount: number;
-  cooldownEndsAt: number;
-};
-
-function readCooldown(): ResetCooldown | null {
-  const raw = sessionStorage.getItem(COOLDOWN_KEY);
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(raw) as ResetCooldown;
-  } catch {
-    return null;
-  }
-}
-
-function writeCooldown(value: ResetCooldown) {
-  sessionStorage.setItem(COOLDOWN_KEY, JSON.stringify(value));
-}
-
-function secondsUntil(endsAt: number) {
-  return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-}
-
-function isCooldownActive(secondsLeft: number) {
-  if (secondsLeft > 0) {
-    return true;
-  }
-
-  const stored = readCooldown();
-  return stored !== null && secondsUntil(stored.cooldownEndsAt) > 0;
-}
-
 export function ForgotPasswordForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [resendCount, setResendCount] = useState(0);
   const [isResending, setIsResending] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
 
   const {
     register,
     handleSubmit,
     getValues,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
-
-  useEffect(() => {
-    const stored = readCooldown();
-    if (stored) {
-      setValue('email', stored.email);
-      setSent(true);
-      setResendCount(stored.resendCount);
-      setSecondsLeft(secondsUntil(stored.cooldownEndsAt));
-    }
-    setHydrated(true);
-  }, [setValue]);
 
   useEffect(() => {
     if (secondsLeft <= 0) {
@@ -106,32 +55,28 @@ export function ForgotPasswordForm() {
   }, [secondsLeft]);
 
   const busy = isSubmitting || isResending;
-  const resendLocked = secondsLeft > 0 || resendCount >= MAX_RESENDS;
+  const cooldownActive = secondsLeft > 0;
+  const resendLocked = cooldownActive || resendCount >= MAX_RESENDS;
   const remainingResends = MAX_RESENDS - resendCount;
 
   async function sendReset(email: string, isResend: boolean) {
     if (isResend && resendCount >= MAX_RESENDS) {
       return;
     }
-    
-    if (isCooldownActive(secondsLeft)) {
+
+    if (cooldownActive) {
       return;
     }
+
     setServerError(null);
 
     try {
       await requestPasswordReset(email);
       const nextResendCount = isResend ? resendCount + 1 : resendCount;
-      const cooldownEndsAt = Date.now() + RESEND_WAIT_SECONDS * 1000;
 
       setSent(true);
       setSecondsLeft(RESEND_WAIT_SECONDS);
       setResendCount(nextResendCount);
-      writeCooldown({
-        email,
-        resendCount: nextResendCount,
-        cooldownEndsAt,
-      });
     } catch (error) {
       setServerError(
         error instanceof Error
@@ -142,14 +87,7 @@ export function ForgotPasswordForm() {
   }
 
   async function onSubmit(values: ForgotPasswordValues) {
-    const stored = readCooldown();
-
-    if (
-      sent ||
-      stored !== null ||
-      isCooldownActive(secondsLeft) ||
-      busy
-    ) {
+    if (sent || cooldownActive || busy) {
       return;
     }
 
@@ -182,7 +120,7 @@ export function ForgotPasswordForm() {
           autoComplete="email"
           placeholder="Enter your email"
           error={errors.email?.message}
-          disabled={secondsLeft > 0 || resendCount >= MAX_RESENDS}
+          disabled={cooldownActive || resendCount >= MAX_RESENDS}
           {...register('email')}
         />
 
@@ -192,7 +130,7 @@ export function ForgotPasswordForm() {
           </p>
         ) : null}
 
-{sent ? (
+        {sent ? (
           <Button
             type="button"
             fullWidth
@@ -202,13 +140,9 @@ export function ForgotPasswordForm() {
             {busy ? 'Sending...' : 'Resend'}
           </Button>
         ) : (
-          <Button
-          type="submit"
-          fullWidth
-          disabled={busy || !hydrated || isCooldownActive(secondsLeft)}
-        >
-          {busy ? 'Sending...' : 'Send Reset Link'}
-        </Button>
+          <Button type="submit" fullWidth disabled={busy || cooldownActive}>
+            {busy ? 'Sending...' : 'Send Reset Link'}
+          </Button>
         )}
       </form>
 
@@ -232,7 +166,7 @@ export function ForgotPasswordForm() {
               Didn&apos;t receive email?
             </span>
             <span className="text-caption text-primary-deep">
-              {secondsLeft > 0
+              {cooldownActive
                 ? `Resend in ${formatMmSs(secondsLeft)}`
                 : resendCount >= MAX_RESENDS
                   ? 'No resend attempts left'
