@@ -85,15 +85,12 @@ export function LoginForm() {
         placeholder="Enter your password"
         error={errors.password?.message}
         labelRight={
-          <Button
-            variant="text"
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="p-0 text-caption text-primary-deep disabled:cursor-not-allowed disabled:opacity-50 sm:hidden"
+          <Link
+            href="/forgot-password"
+            className="text-caption text-primary-deep sm:hidden"
           >
             Forgot?
-          </Button>
+          </Link>
         }
         {...register('password')}
         rightElement={
@@ -126,15 +123,12 @@ export function LoginForm() {
           />
           Remember Me
         </label>
-        <Button
-          variant="text"
-          type="button"
-          disabled
-          aria-disabled="true"
-          className="hidden p-0 text-body-md text-primary-deep disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
-        >
-          Forgot Password?
-        </Button>
+        <Link
+  href="/forgot-password"
+  className="hidden text-body-md text-primary-deep hover:underline sm:inline"
+>
+  Forgot Password?
+</Link>
       </div>
 
       {serverError ? (
