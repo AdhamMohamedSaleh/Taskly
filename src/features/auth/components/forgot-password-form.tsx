@@ -9,6 +9,7 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from '@/features/auth/validations/forgot-password.schema';
+import { requestPasswordReset } from '@/features/auth/services/forgot-password.service';
 import { BackToLoginLink } from '@/features/auth/components/back-to-login-link';
 
 export function ForgotPasswordForm() {
@@ -24,8 +25,18 @@ export function ForgotPasswordForm() {
     reValidateMode: 'onChange',
   });
 
-  async function onSubmit() {
+  async function onSubmit(values: ForgotPasswordValues) {
     setServerError(null);
+
+    try {
+      await requestPasswordReset(values.email);
+    } catch (error) {
+      setServerError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to send a reset link. Please try again.',
+      );
+    }
   }
 
   return (
