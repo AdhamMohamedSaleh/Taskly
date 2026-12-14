@@ -112,10 +112,10 @@ export function ForgotPasswordForm() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-1.5 sm:gap-6"
       >
         <Input
-          label="Email address"
+          label="Email Address"
           type="email"
           autoComplete="email"
           placeholder="Enter your email"
@@ -131,11 +131,42 @@ export function ForgotPasswordForm() {
         ) : null}
 
         {sent ? (
+          <div className="flex flex-col gap-3 rounded-lg bg-success-light/30 p-4 max-sm:order-1 sm:order-3">
+            <p
+              role="status"
+              className="flex items-start gap-3 text-body-sm text-text-secondary"
+            >
+              <CheckSuccessIcon
+                className="mt-0.5 h-5 w-5 shrink-0 text-success-deep"
+                aria-hidden
+              />
+              <span>
+                If an account exists with this email, we&apos;ve sent a password
+                reset link.
+              </span>
+            </p>
+            <div className="flex items-center justify-between gap-3 border-t border-border/15 pt-3">
+              <span className="text-caption text-text-secondary">
+                Didn&apos;t receive email?
+              </span>
+              <span className="text-caption text-primary-deep">
+                {cooldownActive
+                  ? `Resend in ${formatMmSs(secondsLeft)}`
+                  : resendCount >= MAX_RESENDS
+                    ? 'No resend attempts left'
+                    : `${remainingResends} resend${remainingResends === 1 ? '' : 's'} left`}
+              </span>
+            </div>
+          </div>
+        ) : null}
+
+        {sent ? (
           <Button
             type="button"
             fullWidth
             disabled={busy || resendLocked}
             onClick={() => void onResend()}
+            className="max-sm:mt-2.5 max-sm:order-2 disabled:cursor-not-allowed disabled:bg-none disabled:bg-text-subtle disabled:text-surface disabled:opacity-100"
           >
             {busy ? 'Sending...' : 'Resend'}
           </Button>
@@ -145,36 +176,6 @@ export function ForgotPasswordForm() {
           </Button>
         )}
       </form>
-
-      {sent ? (
-        <div className="flex flex-col gap-3 rounded-sm bg-success-light/30 p-4">
-          <p
-            role="status"
-            className="flex items-start gap-3 text-body-sm text-text-secondary"
-          >
-            <CheckSuccessIcon
-              className="mt-0.5 h-5 w-5 shrink-0 text-success-deep"
-              aria-hidden
-            />
-            <span>
-              If an account exists with this email, we&apos;ve sent a password
-              reset link.
-            </span>
-          </p>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-caption text-text-secondary">
-              Didn&apos;t receive email?
-            </span>
-            <span className="text-caption text-primary-deep">
-              {cooldownActive
-                ? `Resend in ${formatMmSs(secondsLeft)}`
-                : resendCount >= MAX_RESENDS
-                  ? 'No resend attempts left'
-                  : `${remainingResends} resend${remainingResends === 1 ? '' : 's'} left`}
-            </span>
-          </div>
-        </div>
-      ) : null}
 
       <BackToLoginLink />
     </div>
