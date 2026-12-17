@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
 import { PasswordRequirements } from '@/features/auth/components/password-requirements';
+import { updatePasswordFromRecovery } from '@/features/auth/services/reset-password.service';
 import { BackToLoginLink } from '@/features/auth/components/back-to-login-link';
 import {
   getPasswordErrorMessages,
@@ -14,9 +16,15 @@ import {
 } from '@/features/auth/validations/reset-password.schema';
 import EyeOpenIcon from '@/shared/assets/icons/eye-open.svg';
 import EyeCloseIcon from '@/shared/assets/icons/eye-close.svg';
+import CheckSuccessIcon from '@/shared/assets/icons/check-success.svg';
+
+const LOGIN_REDIRECT_MS = 3000;
 
 export function ResetPasswordForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
 
   const {
     register,
@@ -34,8 +42,53 @@ export function ResetPasswordForm() {
     ? getPasswordErrorMessages(password)
     : undefined;
 
-  async function onSubmit(_values: ResetPasswordValues) {
-    // API comes in a later commit.
+  useEffect(() => {
+    if (!updated) {
+      return;
+    }
+
+    const id = window.setTimeout(() => {
+      router.replace('/login');
+    }, LOGIN_REDIRECT_MS);
+
+    return () => window.clearTimeout(id);
+  }, [updated, router]);
+
+  async function onSubmit(values: ResetPasswordValues) {
+    setServerError(null);
+
+    try {
+      await updatePasswordFromRecovery(values.password);
+      setUpdated(true);
+    } catch (error) {
+      setServerError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to update password. Please try again.',
+      );
+    }
+  }
+
+  if (updated) {
+    return (
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-3 rounded-lg bg-success-light/30 p-4">
+          <p
+            role="status"
+            className="flex items-start gap-3 text-body-sm text-text-secondary"
+          >
+            <CheckSuccessIcon
+              className="mt-0.5 h-5 w-5 shrink-0 text-success-deep"
+              aria-hidden
+            />
+            <span>
+              Password updated. Redirecting you to log in...
+            </span>
+          </p>
+        </div>
+        <BackToLoginLink />
+      </div>
+    );
   }
 
   return (
@@ -79,6 +132,12 @@ export function ResetPasswordForm() {
         />
 
         <PasswordRequirements password={password} />
+
+        {serverError ? (
+          <p role="alert" className="text-body-sm text-error">
+            {serverError}
+          </p>
+        ) : null}
 
         <Button type="submit" fullWidth disabled={isSubmitting}>
           {isSubmitting ? 'Updating...' : 'Update Password'}

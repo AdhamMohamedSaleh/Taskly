@@ -1,16 +1,13 @@
 import { parseJsonSafe, getApiErrorMessage } from '../lib/api-error';
 
-export async function updatePasswordFromRecovery(
-  password: string,
-  accessToken: string,
-) {
+export async function updatePasswordFromRecovery(password: string) {
   let response: Response;
 
   try {
     response = await fetch('/api/auth/reset-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password, accessToken }),
+      body: JSON.stringify({ password }),
     });
   } catch {
     throw new Error(

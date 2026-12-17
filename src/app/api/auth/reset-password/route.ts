@@ -9,6 +9,10 @@ import {
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
 import { passwordValidationRules } from '@/features/auth/lib/password-rules';
+import {
+  RECOVERY_COOKIE,
+  clearRecoveryCookieOnResponse,
+} from '@/features/auth/lib/auth-cookie-shared';
 
 const bodySchema = z.object({
   password: z
@@ -24,7 +28,6 @@ const bodySchema = z.object({
         }
       }
     }),
-  accessToken: z.string().min(1, 'Recovery session is missing or expired.'),
 });
 
 export async function POST(request: Request) {
@@ -50,9 +53,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const accessToken = request.cookies.get(RECOVERY_COOKIE)?.value;
+  if (!accessToken) {
+    return NextResponse.json(
+      {
+        message:
+          'This reset link is invalid or has expired. Request a new one.',
+      },
+      { status: 401 },
+    );
+  }
+
   try {
     const { url, anonKey } = getSupabaseConfig();
-    const { password, accessToken } = parsed.data;
 
     let response: Response;
 
@@ -60,7 +73,7 @@ export async function POST(request: Request) {
       response = await fetch(`${url}/auth/v1/user`, {
         method: 'PUT',
         headers: supabaseAuthHeaders(anonKey, accessToken),
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password: parsed.data.password }),
       });
     } catch {
       return NextResponse.json(
@@ -75,26 +88,30 @@ export async function POST(request: Request) {
     const data = await parseJsonSafe(response);
 
     if (!response.ok) {
-      const status =
-        response.status === 401 || response.status === 403 ? 401 : response.status;
-
-      return NextResponse.json(
+      const failed = NextResponse.json(
         {
           message: getApiErrorMessage(
             data,
-            status === 401
+            response.status === 401 || response.status === 403
               ? 'This reset link is invalid or has expired. Request a new one.'
               : 'Unable to update password. Please try again.',
           ),
         },
-        { status: status === 401 ? 401 : 400 },
+        {
+          status:
+            response.status === 401 || response.status === 403 ? 401 : 400,
+        },
       );
+      clearRecoveryCookieOnResponse(failed);
+      return failed;
     }
 
-    return NextResponse.json({
+    const success = NextResponse.json({
       ok: true,
       message: 'Password updated successfully.',
     });
+    clearRecoveryCookieOnResponse(success);
+    return success;
   } catch {
     return NextResponse.json(
       { message: 'Unable to update password. Please try again.' },
