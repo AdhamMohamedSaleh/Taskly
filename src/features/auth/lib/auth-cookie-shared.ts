@@ -54,3 +54,23 @@ export function clearAuthCookiesOnResponse(response: NextResponse) {
   response.cookies.delete(REMEMBER_COOKIE);
   response.cookies.delete(EXPIRES_COOKIE);
 }
+
+export const RECOVERY_COOKIE = 'taskly-recovery-access-token';
+const RECOVERY_MAX_AGE_S = 10 * 60;
+
+export function setRecoveryCookieOnResponse(
+  response: NextResponse,
+  accessToken: string,
+) {
+  response.cookies.set(RECOVERY_COOKIE, accessToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: RECOVERY_MAX_AGE_S,
+  });
+}
+
+export function clearRecoveryCookieOnResponse(response: NextResponse) {
+  response.cookies.delete(RECOVERY_COOKIE);
+}
