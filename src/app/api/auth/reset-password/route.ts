@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { z } from 'zod';
 import {
   getSupabaseConfig,
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const accessToken = request.cookies.get(RECOVERY_COOKIE)?.value;
+  const store = await cookies();
+  const accessToken = store.get(RECOVERY_COOKIE)?.value;
   if (!accessToken) {
     return NextResponse.json(
       {
