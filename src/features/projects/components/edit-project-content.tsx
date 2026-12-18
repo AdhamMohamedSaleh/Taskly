@@ -47,6 +47,14 @@ export function EditProjectContent({ projectId }: EditProjectContentProps) {
     };
   }, [projectId, reloadKey]);
 
+  if (state.status === 'loading') {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <p className="text-body-md text-text-secondary">Loading...</p>
+      </div>
+    );
+  }
+
   if (state.status === 'error') {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
@@ -57,38 +65,28 @@ export function EditProjectContent({ projectId }: EditProjectContentProps) {
               aria-hidden
             />
           </div>
-          <div className="flex max-w-md flex-col items-center gap-2">
-            <h1 className="text-h3 text-primary-deep">
-              Unable to load project
-            </h1>
+
+          <div className="flex sm:max-w-[42%] flex-col items-center gap-2">
+            <h1 className="text-h3 text-primary-deep">Something went wrong</h1>
             <p className="text-body-lg text-text-secondary" role="alert">
               {state.message}
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => {
-                setState({ status: 'loading' });
-                setReloadKey((key) => key + 1);
-              }}
-              className="cursor-pointer rounded-xs bg-primary-deep px-6 py-2.5 text-label-lg text-surface hover:bg-primary-deep/90"
-            >
-              Try Again
-            </button>
-            <Link
-              href="/project"
-              className="rounded-xs px-6 py-2.5 text-label-lg text-primary-deep"
-            >
-              Back to Projects
-            </Link>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setState({ status: 'loading' });
+              setReloadKey((key) => key + 1);
+            }}
+            className="cursor-pointer rounded-xs bg-primary-deep px-6 py-2.5 text-label-lg text-surface hover:bg-primary-deep/90"
+          >
+            Retry Connection
+          </button>
         </div>
       </div>
     );
   }
-
-  const isLoading = state.status === 'loading';
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -106,13 +104,9 @@ export function EditProjectContent({ projectId }: EditProjectContentProps) {
           className="h-1.5 w-1 text-text-secondary"
           aria-hidden
         />
-        {isLoading ? (
-          <span className="h-3 w-24 animate-pulse rounded bg-highlight-pale" />
-        ) : (
-          <span className="max-w-56 truncate text-text-secondary/60">
-            {state.project.name}
-          </span>
-        )}
+        <span className="max-w-56 truncate text-text-secondary/60">
+          {state.project.name}
+        </span>
         <ArrowBreadcrumbIcon
           className="h-1.5 w-1 text-text-secondary"
           aria-hidden
@@ -124,19 +118,7 @@ export function EditProjectContent({ projectId }: EditProjectContentProps) {
         Edit Project
       </h1>
 
-      {isLoading ? (
-        <div
-          className="mx-auto w-full max-w-[42%] animate-pulse rounded-lg bg-highlight-pale/60 p-8 max-sm:max-w-full sm:mt-6"
-          aria-busy="true"
-          aria-label="Loading project"
-        >
-          <div className="mb-8 h-10 w-2/3 rounded bg-highlight-pale" />
-          <div className="mb-6 h-12 w-full rounded bg-highlight-pale" />
-          <div className="h-32 w-full rounded bg-highlight-pale" />
-        </div>
-      ) : (
-        <EditProjectForm project={state.project} />
-      )}
+      <EditProjectForm project={state.project} />
     </div>
   );
 }
