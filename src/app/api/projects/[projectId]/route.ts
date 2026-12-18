@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { createProjectSchema } from '@/features/projects/validations/create-project.schema';
 import {
   readAuthCookies,
   setAuthCookies,
@@ -63,7 +64,7 @@ export async function GET(_request: Request, context: RouteContext) {
   try {
     const { url, anonKey } = getSupabaseConfig();
     const response = await fetch(
-      `${url}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=id,name`,
+      `${url}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=id,name,description`,
       {
         method: 'GET',
         headers: supabaseAuthHeaders(anonKey, accessToken),
@@ -96,6 +97,89 @@ export async function GET(_request: Request, context: RouteContext) {
   } catch {
     return NextResponse.json(
       { message: 'Unable to load project. Please try again.' },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PATCH(request: Request, context: RouteContext) {
+  const accessToken = await resolveAccessToken();
+  if (!accessToken) {
+    return NextResponse.json(
+      { message: 'You are not logged in.' },
+      { status: 401 },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { message: 'Invalid request body.' },
+      { status: 400 },
+    );
+  }
+
+  const parsed = createProjectSchema.safeParse(body);
+  if (!parsed.success) {
+    const message =
+      parsed.error.issues[0]?.message ?? 'Invalid project details.';
+    return NextResponse.json({ message }, { status: 400 });
+  }
+
+  const { projectId } = await context.params;
+  const { title, description } = parsed.data;
+
+  try {
+    const { url, anonKey } = getSupabaseConfig();
+
+    let response: Response;
+    try {
+      response = await fetch(
+        `${url}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            ...supabaseAuthHeaders(anonKey, accessToken),
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            name: title,
+            description: description?.trim() ?? '',
+          }),
+        },
+      );
+    } catch {
+      return NextResponse.json(
+        {
+          message:
+            'Unable to reach the server. Please check your connection and try again.',
+        },
+        { status: 503 },
+      );
+    }
+
+    const data = await parseJsonSafe(response);
+
+    if (!response.ok) {
+      return NextResponse.json(
+        { message: getApiErrorMessage(data, 'Please try again later.') },
+        { status: response.status },
+      );
+    }
+
+    if (Array.isArray(data) && data.length === 0) {
+      return NextResponse.json(
+        { message: 'Project not found.' },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { message: 'Please try again later.' },
       { status: 500 },
     );
   }
