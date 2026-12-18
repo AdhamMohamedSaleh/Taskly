@@ -38,7 +38,7 @@ export function LoginForm() {
     setServerError(null);
     try {
       await login(values);
-      router.push('/project');
+      router.replace('/project');
       router.refresh();
     } catch (error) {
       setServerError(
