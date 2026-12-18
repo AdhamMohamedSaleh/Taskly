@@ -62,7 +62,7 @@ export function EditProjectForm({ project }: EditProjectFormProps) {
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="mx-auto w-full max-w-[42%] rounded-lg border-border/20 bg-background-alt sm:mt-6 sm:border sm:shadow-xs">
+    <div className="mx-auto w-full sm:max-w-[41.3%] rounded-lg border-border/20 bg-background-alt sm:mt-6 sm:border sm:shadow-xs">
       <div
         className={cn(
           'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
@@ -179,7 +179,7 @@ export function EditProjectForm({ project }: EditProjectFormProps) {
         </form>
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg bg-sidebar px-6 py-4 max-sm:mx-6 sm:rounded-t-none sm:border-t-0 sm:border-border/20 sm:py-6 sm:pr-9 sm:pl-6">
+      <div className="flex items-start gap-3 rounded-lg bg-sidebar px-6 py-4 max-sm:mx-6 sm:rounded-t-none sm:border-t-0 sm:border-border/20 sm:py-6 sm:pr-8 sm:pl-6">
         <ProTipIcon
           className="mt-0.5 hidden h-3.75 w-[11.25px] shrink-0 text-text-slate sm:block"
           aria-hidden
