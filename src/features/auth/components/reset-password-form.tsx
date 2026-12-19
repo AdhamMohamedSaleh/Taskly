@@ -121,7 +121,7 @@ export function ResetPasswordForm() {
           }
         />
 
-<Input
+        <Input
           label="Confirm Password"
           type={showConfirmPassword ? 'text' : 'password'}
           autoComplete="new-password"

@@ -36,18 +36,21 @@ export async function POST(request: Request) {
   try {
     const { url, anonKey } = getSupabaseConfig();
     const origin = new URL(request.url).origin;
+    const redirectTo = encodeURIComponent(`${origin}/reset-password`);
 
     let response: Response;
 
     try {
-      response = await fetch(`${url}/auth/v1/recover`, {
-        method: 'POST',
-        headers: supabaseAuthHeaders(anonKey),
-        body: JSON.stringify({
-          email: parsed.data.email,
-          redirect_to: `${origin}/reset-password`,
-        }),
-      });
+      response = await fetch(
+        `${url}/auth/v1/recover?redirect_to=${redirectTo}`,
+        {
+          method: 'POST',
+          headers: supabaseAuthHeaders(anonKey),
+          body: JSON.stringify({
+            email: parsed.data.email,
+          }),
+        },
+      );
     } catch {
       return NextResponse.json(
         {
