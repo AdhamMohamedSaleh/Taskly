@@ -211,7 +211,7 @@ Covers components that appear on more than one screen in the Taskly design, incl
 #### Avatar
 
 - **Purpose / reuse:** Person marker with initials (or image) across shell and people UIs.
-- **Variants / states:** Default rounded avatar.
+- **Variants / states:** Light (member lists); dark (topbar).
 - **Screens:** Topbar, Project Members, Project Epics, Epic Details, Tasks Board, Add Task, Task Details.
 - **Screenshots:** [avatar](screenshots/avatar.png)
 

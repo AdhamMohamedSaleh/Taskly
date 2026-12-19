@@ -5,7 +5,7 @@ import {
   getCurrentUser,
   type CurrentUser,
 } from '@/features/auth/services/user.service';
-import { getInitials } from '@/shared/utils/get-initials';
+import { Avatar } from '@/shared/ui/avatar';
 import BurgerMenuIcon from '@/shared/assets/icons/burger-menu.svg';
 
 type AppNavbarProps = {
@@ -35,8 +35,6 @@ export function AppNavbar({ onMenuClick }: AppNavbarProps) {
     };
   }, []);
 
-  const initials = user ? getInitials(user.name) || '?' : '?';
-
   return (
     <header className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-black/10 bg-background-alt px-6 py-5 sm:py-3">
       <div className="flex items-center gap-2 lg:hidden">
@@ -63,12 +61,7 @@ export function AppNavbar({ onMenuClick }: AppNavbarProps) {
           </div>
         ) : null}
 
-        <div
-          aria-hidden
-          className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-deep text-label-lg text-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] sm:rounded-lg"
-        >
-          {initials}
-        </div>
+        <Avatar name={user?.name ?? ''} variant="dark" />
       </div>
     </header>
   );
