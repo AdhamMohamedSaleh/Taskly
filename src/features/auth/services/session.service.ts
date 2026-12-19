@@ -43,9 +43,7 @@ export async function clearSession() {
       if (typeof data.message === 'string' && data.message.trim()) {
         message = data.message;
       }
-    } catch {
-      // keep fallback
-    }
+    } catch {}
 
     throw new Error(message);
   }

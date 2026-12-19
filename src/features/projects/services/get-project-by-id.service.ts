@@ -6,6 +6,7 @@ import {
 export type ProjectSummary = {
   id: string;
   name: string;
+  description: string | null;
 };
 
 export async function getProjectById(
