@@ -23,6 +23,7 @@ const LOGIN_REDIRECT_MS = 3000;
 export function ResetPasswordForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [updated, setUpdated] = useState(false);
 
@@ -120,13 +121,32 @@ export function ResetPasswordForm() {
           }
         />
 
-        <Input
+<Input
           label="Confirm Password"
-          type="password"
+          type={showConfirmPassword ? 'text' : 'password'}
           autoComplete="new-password"
           placeholder="Confirm your password"
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
+          rightElement={
+            <button
+              type="button"
+              aria-label={
+                showConfirmPassword
+                  ? 'Hide confirm password'
+                  : 'Show confirm password'
+              }
+              aria-pressed={showConfirmPassword}
+              onClick={() => setShowConfirmPassword((s) => !s)}
+              className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-text-muted"
+            >
+              {showConfirmPassword ? (
+                <EyeCloseIcon className="h-5 w-auto shrink-0" aria-hidden />
+              ) : (
+                <EyeOpenIcon className="h-5 w-auto shrink-0" aria-hidden />
+              )}
+            </button>
+          }
         />
 
         <PasswordRequirements password={password} />
