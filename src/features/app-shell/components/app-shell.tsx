@@ -1,6 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useAppDispatch } from '@/shared/store/hooks';
+import { fetchActiveProject } from '@/features/projects/store/active-project.slice';
+import { getActiveProjectId } from '@/features/projects/utils/get-active-project-id';
 import { AppNavbar } from '@/features/app-shell/components/app-navbar';
 import { AppSidebar } from '@/features/app-shell/components/app-sidebar';
 import { AppDrawer } from '@/features/app-shell/components/app-drawer';
@@ -12,6 +16,15 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const dispatch = useAppDispatch();
+  const projectId = getActiveProjectId(pathname);
+
+  useEffect(() => {
+    if (projectId) {
+      void dispatch(fetchActiveProject(projectId));
+    }
+  }, [projectId, dispatch]);
 
   return (
     <div className="flex min-h-screen">

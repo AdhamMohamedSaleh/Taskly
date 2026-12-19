@@ -17,6 +17,8 @@ import {
 import { updateProject } from '@/features/projects/services/update-project.service';
 import type { ProjectSummary } from '@/features/projects/services/get-project-by-id.service';
 import { cn } from '@/shared/utils/cn';
+import { useAppDispatch } from '@/shared/store/hooks';
+import { setActiveProjectName } from '@/features/projects/store/active-project.slice';
 
 type EditProjectFormProps = {
   project: ProjectSummary;
@@ -26,6 +28,7 @@ export function EditProjectForm({ project }: EditProjectFormProps) {
   const descriptionId = useId();
   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
+  const dispatch = useAppDispatch();
 
   const {
     register,
@@ -49,6 +52,7 @@ export function EditProjectForm({ project }: EditProjectFormProps) {
     setServerError(null);
     try {
       await updateProject(project.id, values);
+      dispatch(setActiveProjectName(values.title));
       toast.success('Project updated successfully');
       router.push('/project');
     } catch (error) {
