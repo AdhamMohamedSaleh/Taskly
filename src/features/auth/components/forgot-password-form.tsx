@@ -166,7 +166,7 @@ export function ForgotPasswordForm() {
             fullWidth
             disabled={busy || resendLocked}
             onClick={() => void onResend()}
-            className="max-sm:mt-2.5 max-sm:order-2 disabled:cursor-not-allowed disabled:bg-none disabled:bg-text-subtle disabled:text-surface disabled:opacity-100"
+            className="disabled:cursor-not-allowed disabled:bg-text-subtle disabled:bg-none disabled:text-surface disabled:opacity-100 max-sm:order-2 max-sm:mt-2.5"
           >
             {busy ? 'Sending...' : 'Resend'}
           </Button>

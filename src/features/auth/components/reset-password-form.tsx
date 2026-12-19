@@ -81,9 +81,7 @@ export function ResetPasswordForm() {
               className="mt-0.5 h-5 w-5 shrink-0 text-success-deep"
               aria-hidden
             />
-            <span>
-              Password updated. Redirecting you to log in...
-            </span>
+            <span>Password updated. Redirecting you to log in...</span>
           </p>
         </div>
         <BackToLoginLink />

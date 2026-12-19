@@ -66,7 +66,7 @@ export function EditProjectContent({ projectId }: EditProjectContentProps) {
             />
           </div>
 
-          <div className="flex sm:max-w-[42%] flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 sm:max-w-[42%]">
             <h1 className="text-h3 text-primary-deep">Something went wrong</h1>
             <p className="text-body-lg text-text-secondary" role="alert">
               {state.message}

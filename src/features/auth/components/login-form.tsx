@@ -124,11 +124,11 @@ export function LoginForm() {
           Remember Me
         </label>
         <Link
-  href="/forgot-password"
-  className="hidden text-body-md text-primary-deep hover:underline sm:inline"
->
-  Forgot Password?
-</Link>
+          href="/forgot-password"
+          className="hidden text-body-md text-primary-deep hover:underline sm:inline"
+        >
+          Forgot Password?
+        </Link>
       </div>
 
       {serverError ? (

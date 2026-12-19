@@ -19,10 +19,7 @@ export async function updatePasswordFromRecovery(password: string) {
 
   if (!response.ok) {
     throw new Error(
-      getApiErrorMessage(
-        data,
-        'Unable to update password. Please try again.',
-      ),
+      getApiErrorMessage(data, 'Unable to update password. Please try again.'),
     );
   }
 }

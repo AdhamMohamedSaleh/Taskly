@@ -19,7 +19,8 @@ export async function middleware(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   const rememberMe = request.cookies.get(REMEMBER_COOKIE)?.value === '1';
   const expiresAt = Number(request.cookies.get(EXPIRES_COOKIE)?.value ?? NaN);
-  const hasValidAccess = Boolean(accessToken) && accessTokenStillValid(expiresAt);
+  const hasValidAccess =
+    Boolean(accessToken) && accessTokenStillValid(expiresAt);
 
   if (GUEST_ONLY_PATHS.includes(request.nextUrl.pathname)) {
     if (hasValidAccess) {

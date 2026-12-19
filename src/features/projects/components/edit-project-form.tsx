@@ -62,7 +62,7 @@ export function EditProjectForm({ project }: EditProjectFormProps) {
   const hasDescriptionError = Boolean(descriptionError);
 
   return (
-    <div className="mx-auto w-full sm:max-w-[41.3%] rounded-lg border-border/20 bg-background-alt sm:mt-6 sm:border sm:shadow-xs">
+    <div className="mx-auto w-full rounded-lg border-border/20 bg-background-alt sm:mt-6 sm:max-w-[41.3%] sm:border sm:shadow-xs">
       <div
         className={cn(
           'flex flex-col px-6 pt-8 sm:px-8 sm:pt-8',
