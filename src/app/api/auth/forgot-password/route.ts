@@ -61,10 +61,20 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!response.ok && response.status >= 500) {
+    if (response.status === 429) {
+      return NextResponse.json(
+        {
+          message:
+            'Too many reset requests. Please wait a few minutes and try again.',
+        },
+        { status: 429 },
+      );
+    }
+
+    if (!response.ok) {
       return NextResponse.json(
         { message: 'Unable to send a reset link. Please try again.' },
-        { status: 502 },
+        { status: response.status >= 500 ? 502 : 400 },
       );
     }
 
