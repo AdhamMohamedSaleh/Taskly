@@ -1,3 +1,4 @@
+import { projectIdSchema } from '@/features/projects/validations/project.schema';
 import { NextResponse } from 'next/server';
 import { resolveAccessToken } from '@/features/auth/lib/resolve-access-token';
 import {
@@ -23,6 +24,12 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const { projectId } = await context.params;
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return NextResponse.json(
+      { message: 'Invalid project ID.' },
+      { status: 400 },
+    );
+  }
 
   try {
     const { url, anonKey } = getSupabaseConfig();

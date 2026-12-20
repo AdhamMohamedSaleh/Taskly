@@ -1,3 +1,4 @@
+import { projectIdSchema } from '@/features/projects/validations/project.schema';
 import { NextResponse } from 'next/server';
 import { resolveAccessToken } from '@/features/auth/lib/resolve-access-token';
 import { createProjectSchema } from '@/features/projects/validations/create-project.schema';
@@ -24,6 +25,12 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const { projectId } = await context.params;
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return NextResponse.json(
+      { message: 'Invalid project ID.' },
+      { status: 400 },
+    );
+  }
 
   try {
     const { url, anonKey } = getSupabaseConfig();
@@ -75,6 +82,14 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 
+  const { projectId } = await context.params;
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return NextResponse.json(
+      { message: 'Invalid project ID.' },
+      { status: 400 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -92,7 +107,6 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ message }, { status: 400 });
   }
 
-  const { projectId } = await context.params;
   const { title, description } = parsed.data;
 
   try {
