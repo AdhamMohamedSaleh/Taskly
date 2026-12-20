@@ -1,26 +1,3 @@
-export type ClientSession = {
-  authenticated: true;
-};
-
-export async function getSession(): Promise<ClientSession | null> {
-  try {
-    const response = await fetch('/api/auth/session', {
-      credentials: 'include',
-      cache: 'no-store',
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = (await response.json()) as { authenticated?: boolean };
-
-    return data.authenticated ? { authenticated: true } : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function clearSession() {
   let response: Response;
 
