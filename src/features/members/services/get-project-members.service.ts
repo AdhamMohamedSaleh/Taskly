@@ -3,6 +3,7 @@ import {
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
 import type { ProjectMember } from '@/features/members/types/member';
+import { projectMembersSchema } from '@/features/members/validations/project-member.schema';
 
 export async function getProjectMembers(
   projectId: string,
@@ -35,9 +36,10 @@ export async function getProjectMembers(
     );
   }
 
-  if (!Array.isArray(data)) {
+  const parsed = projectMembersSchema.safeParse(data);
+  if (!parsed.success) {
     throw new Error('Unable to load project members. Please try again.');
   }
 
-  return data as ProjectMember[];
+  return parsed.data;
 }

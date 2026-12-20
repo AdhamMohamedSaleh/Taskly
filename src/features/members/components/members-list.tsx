@@ -16,7 +16,8 @@ export function MembersList({ members }: { members: ProjectMember[] }) {
 
       <ul className="flex flex-col gap-3 sm:gap-0">
         {members.map((member) => {
-          const displayName = member.name?.trim() || member.email;
+          const displayName =
+            member.name?.trim() || member.email || 'Unknown member';
 
           return (
             <li
@@ -29,9 +30,11 @@ export function MembersList({ members }: { members: ProjectMember[] }) {
                   <p className="truncate text-label-md text-primary-deep">
                     {displayName}
                   </p>
-                  <p className="truncate text-caption-2 text-text-secondary sm:text-body-sm-2">
-                    {member.email}
-                  </p>
+                  {member.email ? (
+                    <p className="truncate text-caption-2 text-text-secondary sm:text-body-sm-2">
+                      {member.email}
+                    </p>
+                  ) : null}
                 </div>
               </div>
               <div className="shrink-0 sm:pl-8">
