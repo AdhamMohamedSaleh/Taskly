@@ -1,13 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
 import { PasswordRequirements } from '@/features/auth/components/password-requirements';
-import { updatePasswordFromRecovery } from '@/features/auth/services/reset-password.service';
+import {
+  initRecoverySession,
+  updatePasswordFromRecovery,
+} from '@/features/auth/services/reset-password.service';
+import { ButtonLink } from '@/shared/ui/button-link';
 import { BackToLoginLink } from '@/features/auth/components/back-to-login-link';
 import {
   getPasswordErrorMessages,
@@ -26,6 +30,31 @@ export function ResetPasswordForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [updated, setUpdated] = useState(false);
+  const [recoveryStatus, setRecoveryStatus] = useState<
+    'checking' | 'ready' | 'invalid'
+  >('checking');
+  const initialHashRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (initialHashRef.current === null) {
+      initialHashRef.current = window.location.hash;
+      if (initialHashRef.current) {
+        window.history.replaceState(null, '', '/reset-password');
+      }
+    }
+
+    let cancelled = false;
+
+    void initRecoverySession(initialHashRef.current).then((ok) => {
+      if (!cancelled) {
+        setRecoveryStatus(ok ? 'ready' : 'invalid');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const {
     register,
@@ -85,6 +114,24 @@ export function ResetPasswordForm() {
             <span>Password updated. Redirecting you to log in...</span>
           </p>
         </div>
+        <BackToLoginLink />
+      </div>
+    );
+  }
+
+  if (recoveryStatus === 'checking') {
+    return <p className="text-body-md text-text-secondary">Loading...</p>;
+  }
+
+  if (recoveryStatus === 'invalid') {
+    return (
+      <div className="flex flex-col gap-6">
+        <p role="alert" className="text-body-sm text-error">
+          This reset link is invalid or has expired. Request a new one.
+        </p>
+        <ButtonLink href="/forgot-password" fullWidth>
+          Request a New Link
+        </ButtonLink>
         <BackToLoginLink />
       </div>
     );

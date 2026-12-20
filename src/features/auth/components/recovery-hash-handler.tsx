@@ -8,6 +8,10 @@ export function RecoveryHashHandler() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname === '/reset-password') {
+      return;
+    }
+
     const hash = window.location.hash.replace(/^#/, '');
     if (!hash) {
       return;

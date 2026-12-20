@@ -23,3 +23,27 @@ export async function updatePasswordFromRecovery(password: string) {
     );
   }
 }
+
+export async function initRecoverySession(hash: string): Promise<boolean> {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  if (params.get('error_code')) {
+    return false;
+  }
+
+  const accessToken =
+    params.get('type') === 'recovery' ? params.get('access_token') : null;
+
+  try {
+    const response = accessToken
+      ? await fetch('/api/auth/recovery-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken }),
+        })
+      : await fetch('/api/auth/recovery-session', { method: 'GET' });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
