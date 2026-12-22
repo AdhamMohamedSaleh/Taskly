@@ -14,7 +14,7 @@ import {
 
 const GUEST_ONLY_PATHS = ['/login', '/sign-up'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   const rememberMe = request.cookies.get(REMEMBER_COOKIE)?.value === '1';
