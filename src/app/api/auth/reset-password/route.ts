@@ -59,8 +59,7 @@ export async function POST(request: Request) {
   if (!accessToken) {
     return NextResponse.json(
       {
-        message:
-          'This reset link is invalid or has expired. Request a new one.',
+        message: 'Invalid or expired reset link.',
       },
       { status: 401 },
     );
@@ -95,7 +94,7 @@ export async function POST(request: Request) {
           message: getApiErrorMessage(
             data,
             response.status === 401 || response.status === 403
-              ? 'This reset link is invalid or has expired. Request a new one.'
+              ? 'Invalid or expired reset link.'
               : 'Unable to update password. Please try again.',
           ),
         },

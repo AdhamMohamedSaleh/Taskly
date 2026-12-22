@@ -111,7 +111,9 @@ export function ResetPasswordForm() {
               className="mt-0.5 h-5 w-5 shrink-0 text-success-deep"
               aria-hidden
             />
-            <span>Password updated. Redirecting you to log in...</span>
+            <span>
+              Your password has been updated successfully. You can now log in
+            </span>
           </p>
         </div>
         <BackToLoginLink />
@@ -127,7 +129,7 @@ export function ResetPasswordForm() {
     return (
       <div className="flex flex-col gap-6">
         <p role="alert" className="text-body-sm text-error">
-          This reset link is invalid or has expired. Request a new one.
+          Invalid or expired reset link.
         </p>
         <ButtonLink href="/forgot-password" fullWidth>
           Request a New Link

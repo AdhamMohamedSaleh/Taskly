@@ -11,8 +11,7 @@ import {
   setRecoveryCookieOnResponse,
 } from '@/features/auth/lib/auth-cookie-shared';
 
-const INVALID_LINK_MESSAGE =
-  'This reset link is invalid or has expired. Request a new one.';
+const INVALID_LINK_MESSAGE = 'Invalid or expired reset link.';
 
 const bodySchema = z.object({
   accessToken: z.string().min(1),
