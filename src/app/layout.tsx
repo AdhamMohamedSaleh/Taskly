@@ -12,6 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'Taskly',
   description: 'Task management for teams',
+  appleWebApp: { title: 'Taskly' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
