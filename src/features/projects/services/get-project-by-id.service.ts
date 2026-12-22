@@ -1,12 +1,11 @@
+import type { z } from 'zod';
+import { projectSummarySchema } from '@/features/projects/validations/project.schema';
 import {
   parseJsonSafe,
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
 
-export type ProjectSummary = {
-  id: string;
-  name: string;
-};
+export type ProjectSummary = z.infer<typeof projectSummarySchema>;
 
 export async function getProjectById(
   projectId: string,
@@ -30,5 +29,10 @@ export async function getProjectById(
     );
   }
 
-  return data as ProjectSummary;
+  const parsed = projectSummarySchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error('Unable to load project. Please try again.');
+  }
+
+  return parsed.data;
 }
