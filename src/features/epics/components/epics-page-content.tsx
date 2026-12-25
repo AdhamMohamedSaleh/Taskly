@@ -5,6 +5,7 @@ import { EpicCard } from '@/features/epics/components/epic-card';
 import { EpicsEmptyState } from '@/features/epics/components/epics-empty-state';
 import { EpicsSkeleton } from '@/features/epics/components/epics-skeleton';
 import { useProjectEpics } from '@/features/epics/hooks/use-project-epics';
+import { useProjectMembers } from '@/features/members/hooks/use-project-members';
 import { useActiveProjectName } from '@/features/projects/hooks/use-active-project-name';
 import { Breadcrumb } from '@/shared/ui/breadcrumb';
 import { ButtonLink } from '@/shared/ui/button-link';
@@ -19,8 +20,18 @@ const ERROR_MESSAGE =
 export function EpicsPageContent({ projectId }: { projectId: string }) {
   const projectName = useActiveProjectName(projectId);
   const { state, reload } = useProjectEpics(projectId);
+  const { state: membersState } = useProjectMembers(projectId);
 
-  if (state.status === 'loading') {
+  const memberNames = new Map(
+    membersState.status === 'success'
+      ? membersState.members.map((member) => [
+          member.user_id,
+          member.name?.trim() || member.email || 'Unknown member',
+        ])
+      : [],
+  );
+
+  if (state.status === 'loading' || membersState.status === 'loading') {
     return <EpicsSkeleton />;
   }
 
@@ -50,17 +61,17 @@ export function EpicsPageContent({ projectId }: { projectId: string }) {
             Project Epics
           </h1>
 
-          <div className="flex w-full items-center gap-4 sm:w-auto">
+          <div className="flex w-full items-center gap-8 sm:w-auto">
             <label className="relative block w-full sm:w-85">
               <span className="sr-only">Search epics</span>
               <SearchIcon
-                className="pointer-events-none absolute top-1/2 left-4 h-2.75 w-2.75 -translate-y-1/2"
+                className="pointer-events-none absolute top-1/2 left-4 h-3 w-3 -translate-y-1/2"
                 aria-hidden
               />
               <input
                 type="search"
                 placeholder="Search epics..."
-                className="h-12 w-full rounded-lg bg-input pr-4 pl-12 text-body-md text-text-primary outline-none placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-brand"
+                className="h-12 w-full rounded-lg bg-input px-10 text-body-md text-text-primary outline-none placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-brand"
               />
             </label>
 
@@ -79,7 +90,18 @@ export function EpicsPageContent({ projectId }: { projectId: string }) {
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
         {state.epics.map((epic) => (
           <li key={epic.id}>
-            <EpicCard epic={epic} />
+            <EpicCard
+              epic={epic}
+              assigneeName={
+                epic.assignee_id
+                  ? (memberNames.get(epic.assignee_id) ?? 'Unknown member')
+                  : null
+              }
+              creatorName={
+                (epic.created_by && memberNames.get(epic.created_by)) ||
+                'Unknown'
+              }
+            />
           </li>
         ))}
       </ul>
