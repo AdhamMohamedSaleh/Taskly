@@ -189,7 +189,6 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
                   onChange={(option) => field.onChange(option?.value ?? '')}
                   onBlur={field.onBlur}
                   placeholder={assigneePlaceholder}
-                  isLoading={membersState.status === 'loading'}
                   isDisabled={assigneeDisabled}
                   isClearable
                   isSearchable={false}
@@ -216,7 +215,7 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
               onClick={(event) => event.currentTarget.showPicker()}
               className={cn(
                 fieldControlClassName,
-                'h-14 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer',
+                'h-14 cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden',
                 errors.deadline && 'ring-2 ring-error',
               )}
               {...register('deadline')}
