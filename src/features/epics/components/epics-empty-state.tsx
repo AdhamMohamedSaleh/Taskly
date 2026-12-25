@@ -9,8 +9,8 @@ export function EpicsEmptyState({ projectId }: { projectId: string }) {
       <Image
         src={noEpicsImage}
         alt=""
-        width={224}
-        height={224}
+        width={188}
+        height={188}
         className="size-56"
         priority
       />
