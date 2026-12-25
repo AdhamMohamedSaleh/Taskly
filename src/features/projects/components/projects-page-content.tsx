@@ -53,7 +53,7 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
 
   useEffect(() => {
     void dispatch(fetchProjectsPage(requestedPage));
-  }, [dispatch, requestedPage]);
+  }, [dispatch, requestedPage, isMobile]);
 
   useEffect(() => {
     if (errorStatus === 401) {
