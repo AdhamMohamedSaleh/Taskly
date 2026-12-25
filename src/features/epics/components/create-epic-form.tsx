@@ -57,7 +57,7 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
   const memberOptions: SelectOption[] =
     membersState.status === 'success'
       ? membersState.members.map((member) => ({
-          value: member.id,
+        value: member.user_id,
           label: member.name?.trim() || member.email || 'Unknown member',
         }))
       : [];
@@ -105,16 +105,13 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
             </span>
           }
           error={errors.title?.message}
-          helper="Minimum 3 characters required."
         >
           <input
             id={titleId}
             type="text"
             placeholder="e.g. Structural Foundation Phase"
             aria-invalid={Boolean(errors.title)}
-            aria-describedby={
-              errors.title ? `${titleId}-error` : `${titleId}-helper`
-            }
+            aria-describedby={errors.title ? `${titleId}-error` : undefined}
             className={cn(
               fieldControlClassName,
               errors.title && 'ring-2 ring-error',
@@ -216,9 +213,10 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
               aria-describedby={
                 errors.deadline ? `${deadlineId}-error` : undefined
               }
+              onClick={(event) => event.currentTarget.showPicker()}
               className={cn(
                 fieldControlClassName,
-                'h-14',
+                'h-14 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer',
                 errors.deadline && 'ring-2 ring-error',
               )}
               {...register('deadline')}
@@ -226,11 +224,11 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
           </FormField>
         </div>
 
-        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-end sm:gap-8 sm:border-t sm:border-border/20 sm:pt-8">
+        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-end sm:border-t sm:border-border/20 sm:pt-8">
           <ButtonLink
             href={`/project/${projectId}/epics`}
             variant="text"
-            className="px-6 text-label-lg text-primary-deep sm:text-label-md sm:text-text-secondary"
+            className="px-6 text-label-lg text-primary-deep sm:text-label-md sm:text-text-slate"
           >
             Cancel
           </ButtonLink>
@@ -238,7 +236,7 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
             type="submit"
             disabled={isSubmitting}
             variant="primary"
-            className="px-8 max-sm:w-full"
+            className="px-8 max-sm:w-full text-label-md"
           >
             {isSubmitting ? 'Creating...' : 'Create Epic'}
           </Button>
