@@ -193,9 +193,9 @@ export function AppSidebar() {
                             href={href}
                             aria-current={isActive ? 'page' : undefined}
                             className={cn(
-                              'flex items-center gap-3 rounded-sm p-3 text-body-md text-primary-deep',
+                              'flex items-center gap-3 rounded-full p-3 text-body-md text-primary-deep',
                               isActive
-                                ? 'bg-background-alt'
+                                ? 'bg-sidebar'
                                 : 'rounded-full hover:bg-sidebar',
                             )}
                           >
