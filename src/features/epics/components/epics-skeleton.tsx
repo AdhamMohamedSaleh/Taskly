@@ -1,20 +1,24 @@
 import { Skeleton } from '@/shared/ui/skeleton';
+import ArrowBreadcrumbIcon from '@/shared/assets/icons/arrow-breadcrumb.svg';
 
 function EpicCardSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex flex-col gap-3 rounded-lg border-l-4 border-sidebar bg-background-alt p-4 shadow-xs"
+      className="flex h-full flex-col gap-3 rounded-lg border-l-4 border-sidebar bg-background-alt p-4 shadow-xs"
     >
-      <Skeleton className="mb-1 h-6 w-16" />
-      <Skeleton className="h-6 w-full" />
+      <Skeleton className="mb-1 h-5.75 w-16 rounded-xs" />
+      <Skeleton className="h-6 w-3/4" />
       <div className="mb-3 flex items-center gap-3">
         <Skeleton className="size-8 shrink-0 rounded-xl sm:size-10" />
-        <Skeleton className="h-4 w-32" />
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-3 w-14" />
+          <Skeleton className="h-4 w-28" />
+        </div>
       </div>
-      <div className="flex items-center justify-between gap-4 border-t border-sidebar pt-4">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-3 w-16" />
+      <div className="mt-auto flex items-center justify-between gap-4 border-t border-sidebar pt-4">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-4 w-20" />
       </div>
     </div>
   );
@@ -28,16 +32,18 @@ export function EpicsSkeleton() {
       aria-label="Loading project epics"
     >
       <div className="flex flex-col gap-4">
-        <div className="hidden items-center gap-2 sm:flex">
+        <div className="hidden items-center gap-2 sm:flex" aria-hidden>
           <Skeleton className="h-3 w-16" />
-          <span className="text-text-subtle">/</span>
-          <Skeleton className="h-3 w-24" />
+          <ArrowBreadcrumbIcon className="h-1.5 w-1 text-text-secondary/40" />
+          <Skeleton className="h-3 w-20" />
+          <ArrowBreadcrumbIcon className="h-1.5 w-1 text-text-secondary/40" />
+          <Skeleton className="h-3 w-12" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <Skeleton className="hidden h-9 w-46 sm:block" />
-          <div className="flex w-full items-center gap-4 sm:w-auto">
+          <div className="flex w-full items-center gap-8 sm:w-auto">
             <Skeleton className="h-12 w-full rounded-lg sm:w-85" />
-            <Skeleton className="hidden h-12 w-32 rounded-lg sm:block" />
+            <Skeleton className="hidden h-12 w-35 rounded-lg sm:block" />
           </div>
         </div>
       </div>
