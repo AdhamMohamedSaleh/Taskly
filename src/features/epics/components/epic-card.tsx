@@ -15,7 +15,7 @@ type EpicCardProps = {
   return (
     <article className="flex h-full flex-col gap-3 rounded-lg border-l-4 border-primary-deep bg-background-alt p-4 shadow-xs">
       <span className="mb-1 w-fit rounded-xs bg-highlight px-2.5 py-1 text-micro text-primary-deep">
-      {`EPIC-${String(epic.epic_number).padStart(3, '0')}`}
+      {`EPIC-${epic.epic_number}`}
       </span>
 
       <h2 className="line-clamp-2 text-label-lg text-primary-deep">
