@@ -51,13 +51,13 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
     },
   });
 
-  const descriptionLength =
-    (useWatch({ control, name: 'description' }) ?? '').length;
+  const descriptionLength = (useWatch({ control, name: 'description' }) ?? '')
+    .length;
 
   const memberOptions: SelectOption[] =
     membersState.status === 'success'
       ? membersState.members.map((member) => ({
-        value: member.user_id,
+          value: member.user_id,
           label: member.name?.trim() || member.email || 'Unknown member',
         }))
       : [];
@@ -100,7 +100,7 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
           id={titleId}
           layout="inline"
           label={
-            <span className="uppercase tracking-[1.1px]">
+            <span className="tracking-[1.1px] uppercase">
               Title <span className="text-error">*</span>
             </span>
           }
@@ -235,7 +235,7 @@ export function CreateEpicForm({ projectId }: CreateEpicFormProps) {
             type="submit"
             disabled={isSubmitting}
             variant="primary"
-            className="px-8 max-sm:w-full text-label-md"
+            className="px-8 text-label-md max-sm:w-full"
           >
             {isSubmitting ? 'Creating...' : 'Create Epic'}
           </Button>

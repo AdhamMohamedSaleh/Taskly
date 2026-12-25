@@ -2,10 +2,7 @@ import { z } from 'zod';
 import { getTodayDateString } from '@/shared/utils/get-today-date-string';
 
 export const createEpicRequestSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(3, 'Title is required (minimum 3 characters)'),
+  title: z.string().trim().min(3, 'Title is required (minimum 3 characters)'),
   description: z
     .string()
     .trim()
