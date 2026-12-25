@@ -2,13 +2,27 @@ import {
   parseJsonSafe,
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
-import type { Project } from '@/features/projects/types/project';
+import type { ProjectsPage } from '@/features/projects/types/project';
+import { projectsPageSchema } from '@/features/projects/validations/project.schema';
 
-export async function getProjects(): Promise<Project[]> {
+type GetProjectsParams = {
+  limit: number;
+  offset: number;
+};
+
+export async function getProjects({
+  limit,
+  offset,
+}: GetProjectsParams): Promise<ProjectsPage> {
+  const query = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
   let response: Response;
 
   try {
-    response = await fetch('/api/projects', {
+    response = await fetch(`/api/projects?${query}`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -25,14 +39,13 @@ export async function getProjects(): Promise<Project[]> {
   }
 
   if (!response.ok) {
-    throw new Error(
-      getApiErrorMessage(data, 'Unable to load projects. Please try again.'),
-    );
+    throw new Error(getApiErrorMessage(data, 'Failed to load projects'));
   }
 
-  if (!Array.isArray(data)) {
-    throw new Error('Unable to load projects. Please try again.');
+  const parsed = projectsPageSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error('Failed to load projects');
   }
 
-  return data as Project[];
+  return parsed.data;
 }

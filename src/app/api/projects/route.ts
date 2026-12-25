@@ -1,3 +1,5 @@
+import { projectsQuerySchema } from '@/features/projects/validations/project.schema';
+import { parseContentRangeTotal } from '@/features/projects/utils/pagination';
 import { NextResponse } from 'next/server';
 import { resolveAccessToken } from '@/features/auth/lib/resolve-access-token';
 import {
@@ -10,7 +12,7 @@ import {
 } from '@/features/auth/lib/api-error';
 import { createProjectSchema } from '@/features/projects/validations/create-project.schema';
 
-export async function GET() {
+export async function GET(request: Request) {
   const accessToken = await resolveAccessToken();
 
   if (!accessToken) {
@@ -20,18 +22,37 @@ export async function GET() {
     );
   }
 
+  const { searchParams } = new URL(request.url);
+  const parsedQuery = projectsQuerySchema.safeParse({
+    limit: searchParams.get('limit'),
+    offset: searchParams.get('offset'),
+  });
+
+  if (!parsedQuery.success) {
+    return NextResponse.json(
+      { message: 'Invalid pagination parameters.' },
+      { status: 400 },
+    );
+  }
+
+  const { limit, offset } = parsedQuery.data;
+
   try {
     const { url, anonKey } = getSupabaseConfig();
+    const query = new URLSearchParams({
+      limit: String(limit),
+      offset: String(offset),
+    });
 
     let response: Response;
     try {
-      response = await fetch(
-        `${url}/rest/v1/projects?select=*&order=created_at.desc`,
-        {
-          method: 'GET',
-          headers: supabaseAuthHeaders(anonKey, accessToken),
+      response = await fetch(`${url}/rest/v1/rpc/get_projects?${query}`, {
+        method: 'GET',
+        headers: {
+          ...supabaseAuthHeaders(anonKey, accessToken),
+          Prefer: 'count=exact',
         },
-      );
+      });
     } catch {
       return NextResponse.json(
         {
@@ -42,24 +63,40 @@ export async function GET() {
       );
     }
 
+    const contentRangeTotal = parseContentRangeTotal(
+      response.headers.get('Content-Range'),
+    );
+
+    if (response.status === 416) {
+      return NextResponse.json({
+        projects: [],
+        totalCount: contentRangeTotal ?? 0,
+      });
+    }
+
     const data = await parseJsonSafe(response);
 
     if (!response.ok) {
       return NextResponse.json(
-        {
-          message: getApiErrorMessage(
-            data,
-            'Unable to load projects. Please try again.',
-          ),
-        },
+        { message: getApiErrorMessage(data, 'Failed to load projects') },
         { status: response.status },
       );
     }
 
-    return NextResponse.json(data);
+    if (!Array.isArray(data)) {
+      return NextResponse.json(
+        { message: 'Failed to load projects' },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json({
+      projects: data,
+      totalCount: contentRangeTotal ?? offset + data.length,
+    });
   } catch {
     return NextResponse.json(
-      { message: 'Unable to load projects. Please try again.' },
+      { message: 'Failed to load projects' },
       { status: 500 },
     );
   }

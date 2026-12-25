@@ -1,82 +1,86 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getProjects } from '@/features/projects/services/get-project.service';
-import type { Project } from '@/features/projects/types/project';
-import { ProjectListSkeleton } from '@/features/projects/components/project-card-skeleton';
+import {
+  ProjectCardSkeleton,
+  ProjectListSkeleton,
+} from '@/features/projects/components/project-card-skeleton';
 import { ProjectsEmptyState } from '@/features/projects/components/projects-empty-state';
-import { ButtonLink } from '@/shared/ui/button-link';
 import { ProjectCard } from '@/features/projects/components/project-card';
 import { AddProjectCard } from '@/features/projects/components/add-project-card';
-import CreateIcon from '@/shared/assets/icons/create.svg';
-import Link from 'next/link';
+import {
+  fetchMoreProjects,
+  fetchProjectsPage,
+  selectHasMoreProjects,
+} from '@/features/projects/store/projects-list.slice';
+import { getTotalPages } from '@/features/projects/utils/pagination';
+import { useInfiniteScroll } from '@/shared/hooks/use-infinite-scroll';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
+import { ButtonLink } from '@/shared/ui/button-link';
 import { Pagination } from '@/shared/ui/pagination';
+import CreateIcon from '@/shared/assets/icons/create.svg';
 import WrongIcon from '@/shared/assets/icons/wrong.svg';
 
-type Status = 'loading' | 'success' | 'empty' | 'error';
+const MOBILE_QUERY = '(max-width: 639px)';
 
-export function ProjectsPageContent() {
+function getProjectsPageHref(page: number) {
+  return page === 1 ? '/project' : `/project?page=${page}`;
+}
+
+type ProjectsPageContentProps = {
+  page: number;
+};
+
+export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
   const router = useRouter();
-  const [status, setStatus] = useState<Status>('loading');
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  const loadProjects = useCallback(async () => {
-    setStatus('loading');
-
-    try {
-      const data = await getProjects();
-      setProjects(data);
-      setStatus(data.length === 0 ? 'empty' : 'success');
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        'status' in error &&
-        (error as Error & { status?: number }).status === 401
-      ) {
-        router.replace('/login');
-        return;
-      }
-
-      setStatus('error');
-    }
-  }, [router]);
+  const dispatch = useAppDispatch();
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const {
+    projects,
+    totalCount,
+    limit,
+    status,
+    errorStatus,
+    loadingMore,
+    loadMoreFailed,
+  } = useAppSelector((state) => state.projectsList);
+  const hasMore = useAppSelector(selectHasMoreProjects);
+  const totalPages = getTotalPages(totalCount, limit);
+  const requestedPage = isMobile ? 1 : page;
 
   useEffect(() => {
-    let cancelled = false;
+    void dispatch(fetchProjectsPage(requestedPage));
+  }, [dispatch, requestedPage, isMobile]);
 
-    async function fetchProjects() {
-      try {
-        const data = await getProjects();
-        if (cancelled) {
-          return;
-        }
-        setProjects(data);
-        setStatus(data.length === 0 ? 'empty' : 'success');
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-        if (
-          error instanceof Error &&
-          'status' in error &&
-          (error as Error & { status?: number }).status === 401
-        ) {
-          router.replace('/login');
-          return;
-        }
-        setStatus('error');
-      }
+  useEffect(() => {
+    if (errorStatus === 401) {
+      router.replace('/login');
     }
+  }, [errorStatus, router]);
 
-    void fetchProjects();
+  useEffect(() => {
+    if (status === 'success' && totalPages > 0 && requestedPage > totalPages) {
+      router.replace(getProjectsPageHref(totalPages));
+    }
+  }, [status, totalPages, requestedPage, router]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [router]);
+  const loadMore = useCallback(() => {
+    void dispatch(fetchMoreProjects());
+  }, [dispatch]);
 
-  if (status === 'loading') {
+  const sentinelRef = useInfiniteScroll<HTMLDivElement>(
+    loadMore,
+    isMobile &&
+      status === 'success' &&
+      hasMore &&
+      !loadingMore &&
+      !loadMoreFailed,
+  );
+
+  if (status === 'idle' || status === 'loading' || errorStatus === 401) {
     return (
       <div className="relative flex flex-1 flex-col gap-6 p-6 sm:gap-10 sm:px-0 sm:py-2">
         <div className="flex items-end justify-between gap-4">
@@ -91,10 +95,6 @@ export function ProjectsPageContent() {
         <ProjectListSkeleton />
       </div>
     );
-  }
-
-  if (status === 'empty') {
-    return <ProjectsEmptyState />;
   }
 
   if (status === 'error') {
@@ -118,7 +118,7 @@ export function ProjectsPageContent() {
 
           <button
             type="button"
-            onClick={() => void loadProjects()}
+            onClick={() => void dispatch(fetchProjectsPage(requestedPage))}
             className="cursor-pointer rounded-xs bg-primary-deep px-6 py-2.5 text-label-lg text-surface hover:bg-primary-deep/90"
           >
             Retry Connection
@@ -126,6 +126,10 @@ export function ProjectsPageContent() {
         </div>
       </div>
     );
+  }
+
+  if (totalCount === 0) {
+    return <ProjectsEmptyState />;
   }
 
   return (
@@ -150,10 +154,28 @@ export function ProjectsPageContent() {
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
+        {loadingMore && <ProjectCardSkeleton />}
         <AddProjectCard />
       </div>
 
-      <Pagination className="sm:mt-20" />
+      {isMobile && hasMore && (
+        <div ref={sentinelRef} aria-hidden className="h-px" />
+      )}
+
+      {loadMoreFailed && (
+        <p role="alert" className="text-center text-body-md text-error">
+          Failed to load projects
+        </p>
+      )}
+
+      {!isMobile && (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          getPageHref={getProjectsPageHref}
+          className="sm:mt-20"
+        />
+      )}
 
       <Link
         href="/project/add"
