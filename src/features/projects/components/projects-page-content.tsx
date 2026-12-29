@@ -52,6 +52,9 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
   const requestedPage = isMobile ? 1 : page;
 
   useEffect(() => {
+    if (isMobile === null) {
+      return;
+    }
     void dispatch(fetchProjectsPage(requestedPage));
   }, [dispatch, requestedPage, isMobile]);
 
@@ -73,7 +76,7 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
 
   const sentinelRef = useInfiniteScroll<HTMLDivElement>(
     loadMore,
-    isMobile &&
+    isMobile === true &&
       status === 'success' &&
       hasMore &&
       !loadingMore &&
