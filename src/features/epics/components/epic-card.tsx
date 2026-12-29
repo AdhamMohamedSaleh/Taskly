@@ -4,13 +4,11 @@ import { Avatar } from '@/shared/ui/avatar';
 import CreatedByIcon from '@/shared/assets/icons/created-by.svg';
 import CalendarIcon from '@/shared/assets/icons/calender.svg';
 
-type EpicCardProps = {
-  epic: Epic;
-  assigneeName: string | null;
-  creatorName: string;
-};
-
-export function EpicCard({ epic, assigneeName, creatorName }: EpicCardProps) {
+export function EpicCard({ epic }: { epic: Epic }) {
+  const assigneeName = epic.assignee
+    ? epic.assignee.name?.trim() || 'Unknown member'
+    : null;
+  const creatorName = epic.created_by?.name?.trim() || 'Unknown';
   return (
     <article className="flex h-full flex-col gap-3 rounded-lg border-l-4 border-primary-deep bg-background-alt p-4 shadow-xs">
       <span className="mb-1 w-fit rounded-xs bg-highlight px-2.5 py-1 text-micro text-primary-deep">

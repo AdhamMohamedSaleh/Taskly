@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const epicUserSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().nullish(),
+});
+
 export const epicSchema = z.object({
   id: z.string().min(1),
   project_id: z.string(),
@@ -8,8 +13,8 @@ export const epicSchema = z.object({
   description: z.string().nullish(),
   deadline: z.string().nullish(),
   created_at: z.string(),
-  created_by: z.string().nullish(),
-  assignee_id: z.string().nullish(),
+  created_by: epicUserSchema.nullable(),
+  assignee: epicUserSchema.nullable(),
 });
 
 export const epicsSchema = z.array(epicSchema);

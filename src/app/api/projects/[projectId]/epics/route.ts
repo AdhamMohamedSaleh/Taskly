@@ -38,7 +38,7 @@ export async function GET(_request: Request, context: RouteContext) {
     let response: Response;
     try {
       response = await fetch(
-        `${url}/rest/v1/epics?project_id=eq.${projectId}`,
+        `${url}/rest/v1/project_epics?project_id=eq.${projectId}`,
         {
           method: 'GET',
           headers: supabaseAuthHeaders(anonKey, accessToken),
