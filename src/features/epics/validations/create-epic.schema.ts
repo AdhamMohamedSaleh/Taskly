@@ -1,7 +1,12 @@
 import { z } from 'zod';
-import { getTodayDateString } from '@/shared/utils/get-today-date-string';
+import {
+  getTodayDateString,
+  getTodayDateStringAtOffset,
+} from '@/shared/utils/get-today-date-string';
 
-export const createEpicRequestSchema = z.object({
+const PAST_DEADLINE_MESSAGE = 'Deadline cannot be before today';
+
+const epicFieldsSchema = z.object({
   title: z.string().trim().min(3, 'Title is required (minimum 3 characters)'),
   description: z
     .string()
@@ -13,11 +18,19 @@ export const createEpicRequestSchema = z.object({
   deadline: z.union([z.literal(''), z.iso.date('Enter a valid date')]),
 });
 
-export const createEpicSchema = createEpicRequestSchema.extend({
-  deadline: createEpicRequestSchema.shape.deadline.refine(
+export const createEpicSchema = epicFieldsSchema.extend({
+  deadline: epicFieldsSchema.shape.deadline.refine(
     (value) => value === '' || value >= getTodayDateString(),
-    'Deadline cannot be before today',
+    PAST_DEADLINE_MESSAGE,
   ),
 });
+
+export const createEpicRequestSchema = epicFieldsSchema
+  .extend({ timezoneOffset: z.number().int().min(-840).max(720) })
+  .refine(
+    ({ deadline, timezoneOffset }) =>
+      deadline === '' || deadline >= getTodayDateStringAtOffset(timezoneOffset),
+    { message: PAST_DEADLINE_MESSAGE, path: ['deadline'] },
+  );
 
 export type CreateEpicValues = z.infer<typeof createEpicSchema>;

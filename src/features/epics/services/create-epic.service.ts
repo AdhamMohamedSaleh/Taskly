@@ -17,6 +17,7 @@ export async function createEpic(projectId: string, values: CreateEpicValues) {
         description: values.description?.trim() ?? '',
         assigneeId: values.assigneeId,
         deadline: values.deadline,
+        timezoneOffset: new Date().getTimezoneOffset(),
       }),
     });
   } catch {
