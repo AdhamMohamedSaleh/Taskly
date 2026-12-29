@@ -163,9 +163,16 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
       )}
 
       {loadMoreFailed && (
-        <p role="alert" className="text-center text-body-md text-error">
-          Failed to load projects
-        </p>
+        <div className="flex items-center justify-center gap-2 text-body-md text-error">
+        <p role="alert">Failed to load projects</p>
+        <button
+          type="button"
+          onClick={loadMore}
+          className="cursor-pointer underline"
+        >
+          Retry
+        </button>
+      </div>
       )}
 
       {!isMobile && (
