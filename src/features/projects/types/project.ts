@@ -1,6 +1,8 @@
-export type Project = {
-  id: string;
-  name: string;
-  description: string | null;
-  created_at: string;
-};
+import type { z } from 'zod';
+import type {
+  projectSchema,
+  projectsPageSchema,
+} from '@/features/projects/validations/project.schema';
+
+export type Project = z.infer<typeof projectSchema>;
+export type ProjectsPage = z.infer<typeof projectsPageSchema>;
