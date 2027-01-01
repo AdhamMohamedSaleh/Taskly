@@ -111,7 +111,7 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
             />
           </div>
 
-          <div className="flex max-w-[42%] flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 sm:max-w-[42%]">
             <h1 className="text-h3 text-primary-deep">Something went wrong</h1>
             <p className="text-body-lg text-text-secondary">
               We&apos;re having trouble retrieving your projects right now.
@@ -167,15 +167,15 @@ export function ProjectsPageContent({ page }: ProjectsPageContentProps) {
 
       {loadMoreFailed && (
         <div className="flex items-center justify-center gap-2 text-body-md text-error">
-        <p role="alert">Failed to load projects</p>
-        <button
-          type="button"
-          onClick={loadMore}
-          className="cursor-pointer underline"
-        >
-          Retry
-        </button>
-      </div>
+          <p role="alert">Failed to load projects</p>
+          <button
+            type="button"
+            onClick={loadMore}
+            className="cursor-pointer underline"
+          >
+            Retry
+          </button>
+        </div>
       )}
 
       {!isMobile && (

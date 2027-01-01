@@ -12,7 +12,7 @@ export function CreateEpicContent({ projectId }: CreateEpicContentProps) {
   const projectName = useActiveProjectName(projectId);
 
   return (
-    <div className="mx-auto flex w-full flex-1 flex-col gap-8 px-6 sm:px-22 max-sm:py-8 sm:py-2">
+    <div className="mx-auto flex w-full flex-1 flex-col gap-8 px-6 max-sm:py-8 sm:px-22 sm:py-2">
       <Breadcrumb
         items={[
           { label: 'Projects', href: '/project' },
