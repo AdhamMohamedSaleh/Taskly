@@ -5,6 +5,7 @@ import { EPICS_PAGE_SIZE } from '@/features/epics/utils/pagination';
 
 type EpicsListState = {
   projectId: string | null;
+  searchTerm: string;
   epics: Epic[];
   currentPage: number;
   limit: number;
@@ -18,6 +19,7 @@ type EpicsListState = {
 
 const initialState: EpicsListState = {
   projectId: null,
+  searchTerm: '',
   epics: [],
   currentPage: 1,
   limit: EPICS_PAGE_SIZE,
@@ -35,6 +37,7 @@ type ThunkConfig = { state: EpicsListRootState; rejectValue: number | null };
 type FetchEpicsPageArg = {
   projectId: string;
   page: number;
+  search: string;
 };
 
 function getErrorStatus(error: unknown) {
@@ -51,25 +54,27 @@ export const fetchEpicsPage = createAsyncThunk<
   ThunkConfig
 >(
   'epicsList/fetchPage',
-  async ({ projectId, page }, { getState, rejectWithValue }) => {
+  async ({ projectId, page, search }, { getState, rejectWithValue }) => {
     const { limit } = getState().epicsList;
     try {
       return await getProjectEpics({
         projectId,
         limit,
         offset: (page - 1) * limit,
+        search,
       });
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
     }
   },
   {
-    condition: ({ projectId, page }, { getState }) => {
+    condition: ({ projectId, page, search }, { getState }) => {
       const state = getState().epicsList;
       return !(
         state.status === 'loading' &&
         state.projectId === projectId &&
-        state.currentPage === page
+        state.currentPage === page &&
+        state.searchTerm === search
       );
     },
   },
@@ -83,12 +88,13 @@ export const selectHasMoreEpics = (state: EpicsListRootState) => {
 export const fetchMoreEpics = createAsyncThunk<EpicsPage, string, ThunkConfig>(
   'epicsList/fetchMore',
   async (projectId, { getState, rejectWithValue }) => {
-    const { currentPage, limit } = getState().epicsList;
+    const { currentPage, limit, searchTerm } = getState().epicsList;
     try {
       return await getProjectEpics({
         projectId,
         limit,
         offset: currentPage * limit,
+        search: searchTerm,
       });
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
@@ -114,12 +120,13 @@ const epicsListSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchEpicsPage.pending, (state, action) => {
-        const { projectId, page } = action.meta.arg;
+        const { projectId, page, search } = action.meta.arg;
         if (state.projectId !== projectId) {
           state.projectId = projectId;
           state.epics = [];
           state.totalCount = 0;
         }
+        state.searchTerm = search;
         state.status = 'loading';
         state.currentPage = page;
         state.errorStatus = null;

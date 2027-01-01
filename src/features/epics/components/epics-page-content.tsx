@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { EpicCard } from '@/features/epics/components/epic-card';
@@ -27,6 +27,7 @@ import CreateIcon from '@/shared/assets/icons/create.svg';
 import SearchIcon from '@/shared/assets/icons/search.svg';
 
 const MOBILE_QUERY = '(max-width: 639px)';
+const SEARCH_DEBOUNCE_MS = 300;
 
 const ERROR_MESSAGE =
   "We're having trouble retrieving your project epics right now. Please try again in a moment.";
@@ -48,6 +49,8 @@ export function EpicsPageContent({
   const dispatch = useAppDispatch();
   const projectName = useActiveProjectName(projectId);
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const {
     epics,
     totalCount,
@@ -62,11 +65,30 @@ export function EpicsPageContent({
   const requestedPage = isMobile ? 1 : page;
 
   useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setSearchTerm(searchInput);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [searchInput]);
+
+  useEffect(() => {
+    if (searchTerm && page !== 1) {
+      router.replace(getEpicsPageHref(projectId, 1));
+    }
+  }, [searchTerm, page, projectId, router]);
+
+  useEffect(() => {
     if (isMobile === null) {
       return;
     }
-    void dispatch(fetchEpicsPage({ projectId, page: requestedPage }));
-  }, [dispatch, projectId, requestedPage, isMobile]);
+    if (searchTerm && page !== 1) {
+      return;
+    }
+    void dispatch(
+      fetchEpicsPage({ projectId, page: requestedPage, search: searchTerm }),
+    );
+  }, [dispatch, projectId, requestedPage, searchTerm, isMobile, page]);
 
   useEffect(() => {
     if (errorStatus === 401) {
@@ -85,8 +107,10 @@ export function EpicsPageContent({
   }, [dispatch, projectId]);
 
   const reload = useCallback(() => {
-    void dispatch(fetchEpicsPage({ projectId, page: requestedPage }));
-  }, [dispatch, projectId, requestedPage]);
+    void dispatch(
+      fetchEpicsPage({ projectId, page: requestedPage, search: searchTerm }),
+    );
+  }, [dispatch, projectId, requestedPage, searchTerm]);
 
   const sentinelRef = useInfiniteScroll<HTMLDivElement>(
     loadMore,
@@ -97,7 +121,12 @@ export function EpicsPageContent({
       !loadMoreFailed,
   );
 
-  if (status === 'idle' || status === 'loading' || errorStatus === 401) {
+  if (
+    ((status === 'idle' || status === 'loading') &&
+      !searchTerm &&
+      epics.length === 0) ||
+    errorStatus === 401
+  ) {
     return <EpicsSkeleton />;
   }
 
@@ -105,11 +134,12 @@ export function EpicsPageContent({
     return <ErrorState message={ERROR_MESSAGE} onRetry={reload} />;
   }
 
-  if (totalCount === 0) {
+  if (totalCount === 0 && !searchTerm) {
     return <EpicsEmptyState projectId={projectId} />;
   }
 
   const newEpicHref = `/project/${projectId}/epics/new`;
+  const showSearchEmpty = status === 'success' && totalCount === 0;
 
   return (
     <div className="relative flex flex-1 flex-col gap-6 p-6 sm:gap-10 sm:px-0 sm:py-2">
@@ -136,6 +166,8 @@ export function EpicsPageContent({
               />
               <input
                 type="search"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Search epics..."
                 className="h-12 w-full rounded-lg bg-input px-10 text-body-md text-text-primary outline-none placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-brand"
               />
@@ -153,20 +185,34 @@ export function EpicsPageContent({
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
-        {epics.map((epic) => (
-          <li key={epic.id}>
-            <EpicCard epic={epic} />
-          </li>
-        ))}
-        {loadingMore && (
-          <li>
-            <EpicCardSkeleton />
-          </li>
-        )}
-      </ul>
+      {status === 'loading' ? (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <li key={index}>
+              <EpicCardSkeleton />
+            </li>
+          ))}
+        </ul>
+      ) : showSearchEmpty ? (
+        <p className="text-body-lg text-text-secondary" role="status">
+          No epics found matching your search
+        </p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
+          {epics.map((epic) => (
+            <li key={epic.id}>
+              <EpicCard epic={epic} />
+            </li>
+          ))}
+          {loadingMore && (
+            <li>
+              <EpicCardSkeleton />
+            </li>
+          )}
+        </ul>
+      )}
 
-      {isMobile && hasMore && (
+      {isMobile && hasMore && status === 'success' && (
         <div ref={sentinelRef} aria-hidden className="h-px" />
       )}
 
@@ -183,7 +229,7 @@ export function EpicsPageContent({
         </div>
       )}
 
-      {isMobile === false && (
+      {isMobile === false && status === 'success' && (
         <Pagination
           currentPage={page}
           totalPages={totalPages}

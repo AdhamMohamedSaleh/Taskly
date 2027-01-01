@@ -9,17 +9,23 @@ type GetProjectEpicsParams = {
   projectId: string;
   limit: number;
   offset: number;
+  search: string;
 };
 
 export async function getProjectEpics({
   projectId,
   limit,
   offset,
+  search,
 }: GetProjectEpicsParams): Promise<EpicsPage> {
   const query = new URLSearchParams({
     limit: String(limit),
     offset: String(offset),
   });
+
+  if (search) {
+    query.set('search', search);
+  }
 
   let response: Response;
 
