@@ -2,14 +2,29 @@ import {
   parseJsonSafe,
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
-import type { Epic } from '@/features/epics/types/epic';
-import { epicsSchema } from '@/features/epics/validations/epic.schema';
+import type { EpicsPage } from '@/features/epics/types/epic';
+import { epicsPageSchema } from '@/features/epics/validations/epic.schema';
 
-export async function getProjectEpics(projectId: string): Promise<Epic[]> {
+type GetProjectEpicsParams = {
+  projectId: string;
+  limit: number;
+  offset: number;
+};
+
+export async function getProjectEpics({
+  projectId,
+  limit,
+  offset,
+}: GetProjectEpicsParams): Promise<EpicsPage> {
+  const query = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
   let response: Response;
 
   try {
-    response = await fetch(`/api/projects/${projectId}/epics`, {
+    response = await fetch(`/api/projects/${projectId}/epics?${query}`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -34,7 +49,7 @@ export async function getProjectEpics(projectId: string): Promise<Epic[]> {
     );
   }
 
-  const parsed = epicsSchema.safeParse(data);
+  const parsed = epicsPageSchema.safeParse(data);
   if (!parsed.success) {
     throw new Error('Unable to load project epics. Please try again.');
   }

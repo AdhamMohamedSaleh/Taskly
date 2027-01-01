@@ -8,9 +8,11 @@ import {
   parseJsonSafe,
   getApiErrorMessage,
 } from '@/features/auth/lib/api-error';
-import { projectIdSchema } from '@/features/projects/validations/project.schema';
 import { createEpicRequestSchema } from '@/features/epics/validations/create-epic.schema';
-import { projectsQuerySchema } from '@/features/projects/validations/project.schema';
+import {
+  projectIdSchema,
+  projectsQuerySchema,
+} from '@/features/projects/validations/project.schema';
 import { parseContentRangeTotal } from '@/features/projects/utils/pagination';
 
 type RouteContext = {

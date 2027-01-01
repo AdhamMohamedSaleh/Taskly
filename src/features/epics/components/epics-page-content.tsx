@@ -1,11 +1,24 @@
 'use client';
 
+import { useCallback, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { EpicCard } from '@/features/epics/components/epic-card';
 import { EpicsEmptyState } from '@/features/epics/components/epics-empty-state';
-import { EpicsSkeleton } from '@/features/epics/components/epics-skeleton';
-import { useProjectEpics } from '@/features/epics/hooks/use-project-epics';
+import {
+  EpicCardSkeleton,
+  EpicsSkeleton,
+} from '@/features/epics/components/epics-skeleton';
+import {
+  fetchEpicsPage,
+  fetchMoreEpics,
+  selectHasMoreEpics,
+} from '@/features/epics/store/epics-list.slice';
 import { useActiveProjectName } from '@/features/projects/hooks/use-active-project-name';
+import { getTotalPages } from '@/features/projects/utils/pagination';
+import { useInfiniteScroll } from '@/shared/hooks/use-infinite-scroll';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
 import { Breadcrumb } from '@/shared/ui/breadcrumb';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { ErrorState } from '@/shared/ui/error-state';
@@ -13,22 +26,86 @@ import { Pagination } from '@/shared/ui/pagination';
 import CreateIcon from '@/shared/assets/icons/create.svg';
 import SearchIcon from '@/shared/assets/icons/search.svg';
 
+const MOBILE_QUERY = '(max-width: 639px)';
+
 const ERROR_MESSAGE =
   "We're having trouble retrieving your project epics right now. Please try again in a moment.";
 
-export function EpicsPageContent({ projectId }: { projectId: string }) {
-  const projectName = useActiveProjectName(projectId);
-  const { state, reload } = useProjectEpics(projectId);
+function getEpicsPageHref(projectId: string, page: number) {
+  return page === 1
+    ? `/project/${projectId}/epics`
+    : `/project/${projectId}/epics?page=${page}`;
+}
 
-  if (state.status === 'loading') {
+export function EpicsPageContent({
+  projectId,
+  page,
+}: {
+  projectId: string;
+  page: number;
+}) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const projectName = useActiveProjectName(projectId);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const {
+    epics,
+    totalCount,
+    limit,
+    status,
+    errorStatus,
+    loadingMore,
+    loadMoreFailed,
+  } = useAppSelector((state) => state.epicsList);
+  const hasMore = useAppSelector(selectHasMoreEpics);
+  const totalPages = getTotalPages(totalCount, limit);
+  const requestedPage = isMobile ? 1 : page;
+
+  useEffect(() => {
+    if (isMobile === null) {
+      return;
+    }
+    void dispatch(fetchEpicsPage({ projectId, page: requestedPage }));
+  }, [dispatch, projectId, requestedPage, isMobile]);
+
+  useEffect(() => {
+    if (errorStatus === 401) {
+      router.replace('/login');
+    }
+  }, [errorStatus, router]);
+
+  useEffect(() => {
+    if (status === 'success' && totalPages > 0 && requestedPage > totalPages) {
+      router.replace(getEpicsPageHref(projectId, totalPages));
+    }
+  }, [status, totalPages, requestedPage, projectId, router]);
+
+  const loadMore = useCallback(() => {
+    void dispatch(fetchMoreEpics(projectId));
+  }, [dispatch, projectId]);
+
+  const reload = useCallback(() => {
+    void dispatch(fetchEpicsPage({ projectId, page: requestedPage }));
+  }, [dispatch, projectId, requestedPage]);
+
+  const sentinelRef = useInfiniteScroll<HTMLDivElement>(
+    loadMore,
+    isMobile === true &&
+      status === 'success' &&
+      hasMore &&
+      !loadingMore &&
+      !loadMoreFailed,
+  );
+
+  if (status === 'idle' || status === 'loading' || errorStatus === 401) {
     return <EpicsSkeleton />;
   }
 
-  if (state.status === 'error') {
+  if (status === 'error') {
     return <ErrorState message={ERROR_MESSAGE} onRetry={reload} />;
   }
 
-  if (state.epics.length === 0) {
+  if (totalCount === 0) {
     return <EpicsEmptyState projectId={projectId} />;
   }
 
@@ -77,19 +154,43 @@ export function EpicsPageContent({ projectId }: { projectId: string }) {
       </div>
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
-        {state.epics.map((epic) => (
+        {epics.map((epic) => (
           <li key={epic.id}>
             <EpicCard epic={epic} />
           </li>
         ))}
+        {loadingMore && (
+          <li>
+            <EpicCardSkeleton />
+          </li>
+        )}
       </ul>
 
-      <Pagination
-        currentPage={1}
-        totalPages={15}
-        getPageHref={() => `/project/${projectId}/epics`}
-        className="hidden sm:mt-10 sm:flex"
-      />
+      {isMobile && hasMore && (
+        <div ref={sentinelRef} aria-hidden className="h-px" />
+      )}
+
+      {loadMoreFailed && (
+        <div className="flex items-center justify-center gap-2 text-body-md text-error">
+          <p role="alert">Failed to load epics</p>
+          <button
+            type="button"
+            onClick={loadMore}
+            className="cursor-pointer underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isMobile === false && (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          getPageHref={(nextPage) => getEpicsPageHref(projectId, nextPage)}
+          className="sm:mt-10"
+        />
+      )}
 
       <Link
         href={newEpicHref}

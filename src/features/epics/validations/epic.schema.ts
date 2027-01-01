@@ -17,4 +17,7 @@ export const epicSchema = z.object({
   assignee: epicUserSchema.nullable(),
 });
 
-export const epicsSchema = z.array(epicSchema);
+export const epicsPageSchema = z.object({
+  epics: z.array(epicSchema),
+  totalCount: z.number().int().nonnegative(),
+});

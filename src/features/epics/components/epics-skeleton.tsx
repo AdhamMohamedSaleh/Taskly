@@ -1,7 +1,7 @@
 import { Skeleton } from '@/shared/ui/skeleton';
 import ArrowBreadcrumbIcon from '@/shared/assets/icons/arrow-breadcrumb.svg';
 
-function EpicCardSkeleton() {
+export function EpicCardSkeleton() {
   return (
     <div
       aria-hidden
