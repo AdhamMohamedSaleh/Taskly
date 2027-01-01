@@ -5,3 +5,9 @@ export function getTodayDateString(now = new Date()) {
 
   return `${year}-${month}-${day}`;
 }
+
+export function getTodayDateStringAtOffset(timezoneOffset: number) {
+  return new Date(Date.now() - timezoneOffset * 60_000)
+    .toISOString()
+    .slice(0, 10);
+}
