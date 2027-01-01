@@ -10,12 +10,14 @@ import {
 } from '@/features/auth/lib/api-error';
 import { projectIdSchema } from '@/features/projects/validations/project.schema';
 import { createEpicRequestSchema } from '@/features/epics/validations/create-epic.schema';
+import { projectsQuerySchema } from '@/features/projects/validations/project.schema';
+import { parseContentRangeTotal } from '@/features/projects/utils/pagination';
 
 type RouteContext = {
   params: Promise<{ projectId: string }>;
 };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
   const accessToken = await resolveAccessToken();
   if (!accessToken) {
     return NextResponse.json(
@@ -32,18 +34,39 @@ export async function GET(_request: Request, context: RouteContext) {
     );
   }
 
+  const { searchParams } = new URL(request.url);
+  const parsedQuery = projectsQuerySchema.safeParse({
+    limit: searchParams.get('limit'),
+    offset: searchParams.get('offset'),
+  });
+
+  if (!parsedQuery.success) {
+    return NextResponse.json(
+      { message: 'Invalid pagination parameters.' },
+      { status: 400 },
+    );
+  }
+
+  const { limit, offset } = parsedQuery.data;
+
   try {
     const { url, anonKey } = getSupabaseConfig();
+    const query = new URLSearchParams({
+      project_id: `eq.${projectId}`,
+      limit: String(limit),
+      offset: String(offset),
+      order: 'epic_number.asc',
+    });
 
     let response: Response;
     try {
-      response = await fetch(
-        `${url}/rest/v1/project_epics?project_id=eq.${projectId}`,
-        {
-          method: 'GET',
-          headers: supabaseAuthHeaders(anonKey, accessToken),
+      response = await fetch(`${url}/rest/v1/project_epics?${query}`, {
+        method: 'GET',
+        headers: {
+          ...supabaseAuthHeaders(anonKey, accessToken),
+          Prefer: 'count=exact',
         },
-      );
+      });
     } catch {
       return NextResponse.json(
         {
@@ -52,6 +75,17 @@ export async function GET(_request: Request, context: RouteContext) {
         },
         { status: 503 },
       );
+    }
+
+    const contentRangeTotal = parseContentRangeTotal(
+      response.headers.get('Content-Range'),
+    );
+
+    if (response.status === 416) {
+      return NextResponse.json({
+        epics: [],
+        totalCount: contentRangeTotal ?? 0,
+      });
     }
 
     const data = await parseJsonSafe(response);
@@ -68,7 +102,17 @@ export async function GET(_request: Request, context: RouteContext) {
       );
     }
 
-    return NextResponse.json(data);
+    if (!Array.isArray(data)) {
+      return NextResponse.json(
+        { message: 'Unable to load project epics. Please try again.' },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json({
+      epics: data,
+      totalCount: contentRangeTotal ?? offset + data.length,
+    });
   } catch {
     return NextResponse.json(
       { message: 'Unable to load project epics. Please try again.' },
