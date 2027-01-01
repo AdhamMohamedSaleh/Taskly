@@ -165,7 +165,7 @@ export function EpicsPageContent({
                 aria-hidden
               />
               <input
-                type="search"
+                type="text"
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Search epics..."
