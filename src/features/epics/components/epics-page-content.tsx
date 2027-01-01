@@ -1,8 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { EpicDetailsModal } from '@/features/epics/components/epic-details-modal';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { EpicCard } from '@/features/epics/components/epic-card';
 import { EpicsEmptyState } from '@/features/epics/components/epics-empty-state';
 import {
@@ -32,18 +33,33 @@ const SEARCH_DEBOUNCE_MS = 300;
 const ERROR_MESSAGE =
   "We're having trouble retrieving your project epics right now. Please try again in a moment.";
 
-function getEpicsPageHref(projectId: string, page: number) {
-  return page === 1
-    ? `/project/${projectId}/epics`
-    : `/project/${projectId}/epics?page=${page}`;
+function getEpicsPageHref(
+  projectId: string,
+  page: number,
+  epicId?: string | null,
+) {
+  const params = new URLSearchParams();
+  if (page > 1) {
+    params.set('page', String(page));
+  }
+  if (epicId) {
+    params.set('epic', epicId);
+  }
+  const query = params.toString();
+
+  return query
+    ? `/project/${projectId}/epics?${query}`
+    : `/project/${projectId}/epics`;
 }
 
 export function EpicsPageContent({
   projectId,
   page,
+  epicId,
 }: {
   projectId: string;
   page: number;
+  epicId: string | null;
 }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -64,6 +80,14 @@ export function EpicsPageContent({
   const totalPages = getTotalPages(totalCount, limit);
   const requestedPage = isMobile ? 1 : page;
 
+  function openEpic(nextEpicId: string) {
+    router.push(getEpicsPageHref(projectId, page, nextEpicId));
+  }
+
+  function closeEpic() {
+    router.push(getEpicsPageHref(projectId, page));
+  }
+
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setSearchTerm(searchInput);
@@ -74,9 +98,9 @@ export function EpicsPageContent({
 
   useEffect(() => {
     if (searchTerm && page !== 1) {
-      router.replace(getEpicsPageHref(projectId, 1));
+      router.replace(getEpicsPageHref(projectId, 1, epicId));
     }
-  }, [searchTerm, page, projectId, router]);
+  }, [searchTerm, page, projectId, epicId, router]);
 
   useEffect(() => {
     if (isMobile === null) {
@@ -98,9 +122,9 @@ export function EpicsPageContent({
 
   useEffect(() => {
     if (status === 'success' && totalPages > 0 && requestedPage > totalPages) {
-      router.replace(getEpicsPageHref(projectId, totalPages));
+      router.replace(getEpicsPageHref(projectId, totalPages, epicId));
     }
-  }, [status, totalPages, requestedPage, projectId, router]);
+  }, [status, totalPages, requestedPage, projectId, epicId, router]);
 
   const loadMore = useCallback(() => {
     void dispatch(fetchMoreEpics(projectId));
@@ -201,7 +225,13 @@ export function EpicsPageContent({
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
           {epics.map((epic) => (
             <li key={epic.id}>
-              <EpicCard epic={epic} />
+              <button
+                type="button"
+                onClick={() => openEpic(epic.id)}
+                className="block w-full cursor-pointer text-left"
+              >
+                <EpicCard epic={epic} />
+              </button>
             </li>
           ))}
           {loadingMore && (
@@ -233,7 +263,9 @@ export function EpicsPageContent({
         <Pagination
           currentPage={page}
           totalPages={totalPages}
-          getPageHref={(nextPage) => getEpicsPageHref(projectId, nextPage)}
+          getPageHref={(nextPage) =>
+            getEpicsPageHref(projectId, nextPage, epicId)
+          }
           className="sm:mt-10"
         />
       )}
@@ -245,6 +277,14 @@ export function EpicsPageContent({
       >
         <CreateIcon className="h-3.5 w-3.5" aria-hidden />
       </Link>
+
+      {epicId && (
+        <EpicDetailsModal
+          projectId={projectId}
+          epicId={epicId}
+          onClose={closeEpic}
+        />
+      )}
     </div>
   );
 }

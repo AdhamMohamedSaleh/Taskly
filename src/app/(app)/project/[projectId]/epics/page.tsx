@@ -4,7 +4,7 @@ import { pageParamSchema } from '@/features/projects/validations/project.schema'
 
 type EpicsPageProps = {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; epic?: string | string[] }>;
 };
 
 export default async function ProjectEpicsPage({
@@ -12,13 +12,21 @@ export default async function ProjectEpicsPage({
   searchParams,
 }: EpicsPageProps) {
   const { projectId } = await params;
-  const { page } = await searchParams;
+  const { page, epic } = await searchParams;
   const rawPage = Array.isArray(page) ? page[0] : page;
+  const rawEpic = Array.isArray(epic) ? epic[0] : epic;
   const currentPage = pageParamSchema.parse(rawPage);
-  const pageHref =
-    currentPage === 1
-      ? `/project/${projectId}/epics`
-      : `/project/${projectId}/epics?page=${currentPage}`;
+  const pageParams = new URLSearchParams();
+  if (currentPage > 1) {
+    pageParams.set('page', String(currentPage));
+  }
+  if (rawEpic) {
+    pageParams.set('epic', rawEpic);
+  }
+  const pageQuery = pageParams.toString();
+  const pageHref = pageQuery
+    ? `/project/${projectId}/epics?${pageQuery}`
+    : `/project/${projectId}/epics`;
 
   if (rawPage !== undefined && String(currentPage) !== rawPage) {
     redirect(pageHref);
@@ -29,6 +37,7 @@ export default async function ProjectEpicsPage({
       key={projectId}
       projectId={projectId}
       page={currentPage}
+      epicId={rawEpic ?? null}
     />
   );
 }
