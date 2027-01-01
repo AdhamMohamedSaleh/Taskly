@@ -50,6 +50,7 @@ export async function GET(request: Request, context: RouteContext) {
   }
 
   const { limit, offset } = parsedQuery.data;
+  const search = searchParams.get('search') ?? '';
 
   try {
     const { url, anonKey } = getSupabaseConfig();
@@ -59,6 +60,10 @@ export async function GET(request: Request, context: RouteContext) {
       offset: String(offset),
       order: 'epic_number.asc',
     });
+
+    if (search) {
+      query.set('title', `ilike.%${search}%`);
+    }
 
     let response: Response;
     try {
