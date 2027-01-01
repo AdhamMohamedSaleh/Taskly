@@ -154,7 +154,7 @@ export function EpicsPageContent({
     return <EpicsSkeleton />;
   }
 
-  if (status === 'error') {
+  if (status === 'error' && !searchTerm) {
     return <ErrorState message={ERROR_MESSAGE} onRetry={reload} />;
   }
 
@@ -217,6 +217,17 @@ export function EpicsPageContent({
             </li>
           ))}
         </ul>
+      ) : status === 'error' && searchTerm ? (
+        <div className="flex items-center gap-2 text-body-md text-error">
+          <p role="alert">Failed to search epics</p>
+          <button
+            type="button"
+            onClick={reload}
+            className="cursor-pointer underline"
+          >
+            Retry
+          </button>
+        </div>
       ) : showSearchEmpty ? (
         <p className="text-body-lg text-text-secondary" role="status">
           No epics found matching your search
