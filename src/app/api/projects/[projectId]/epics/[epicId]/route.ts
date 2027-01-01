@@ -70,10 +70,7 @@ export async function GET(_request: Request, context: RouteContext) {
     }
 
     if (!Array.isArray(data) || data.length === 0) {
-      return NextResponse.json(
-        { message: 'Epic not found.' },
-        { status: 404 },
-      );
+      return NextResponse.json({ message: 'Epic not found.' }, { status: 404 });
     }
 
     return NextResponse.json(data[0]);
