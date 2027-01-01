@@ -110,165 +110,172 @@ export function EpicDetailsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="epic-details-title"
-        className="flex max-h-[90vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-background-alt shadow-card sm:max-h-[869px] sm:max-w-[672px] sm:rounded-lg"
+        className="flex w-full flex-col overflow-hidden rounded-t-4xl bg-background-alt shadow-card max-sm:max-h-[90%] sm:max-w-[55.3%] sm:rounded-lg 2xl:max-w-[36.22%]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border sm:hidden" />
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border sm:hidden" />
 
-        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:pt-8">
-          <div className="flex min-w-0 items-center gap-2">
-            <EpicIcon className="h-3.5 w-5 shrink-0" aria-hidden />
-            <p className="truncate text-label-md-2 text-primary/60">
-              {epic ? `EPIC-${epic.epic_number}` : 'Epic'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {status === 'success' && (
-              <button
-                type="button"
-                onClick={() => void copyLink()}
-                className="flex cursor-pointer items-center gap-2 text-body-sm text-text-secondary sm:text-body-md"
-              >
-                <CopyLinkIcon className="h-2 w-4" aria-hidden />
-                Copy link
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex cursor-pointer items-center justify-center p-2 text-primary/60"
-              aria-label="Close epic details"
-            >
-              <CloseIcon className="size-3.5" aria-hidden />
-            </button>
-          </div>
-        </div>
-
-        {status === 'loading' && (
-          <p className="px-4 pb-8 text-body-lg text-text-secondary sm:px-8">
-            Loading epic details...
-          </p>
-        )}
-
-        {status === 'error' && (
-          <p className="px-4 pb-8 text-body-lg text-error sm:px-8" role="alert">
-            {errorMessage}
-          </p>
-        )}
-
-        {status === 'success' && epic && (
-          <div className="flex flex-col gap-4 px-4 pb-6 sm:gap-8 sm:px-8 sm:pb-8">
-            <input
-              id="epic-details-title"
-              readOnly
-              value={epic.title}
-              className="h-13 w-full cursor-default rounded-xl border border-input bg-surface px-3 text-label-lg text-primary-deep outline-none sm:text-h3"
-            />
-
-            <textarea
-              readOnly
-              value={description}
-              className="min-h-37.5 w-full resize-none rounded-xl border border-input bg-surface px-3 py-3 text-body-md-2 text-text-slate outline-none sm:text-body-lg sm:text-primary-deep"
-            />
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-2">
-                <span className="text-micro text-primary/40">Assignee</span>
-                <span className={`${fieldClassName} cursor-pointer`}>
-                  <Avatar
-                    name={assigneeName ?? ''}
-                    variant={assigneeName ? 'dark' : 'light'}
-                    className="size-6 rounded-full text-micro sm:rounded-full"
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    {assigneeName ?? 'Unassigned'}
-                  </span>
-                  <ArrowUpIcon
-                    className="size-6 shrink-0 rotate-180 text-text-gray"
-                    aria-hidden
-                  />
-                </span>
-              </label>
-
-              <label className="flex flex-col gap-2">
-                <span className="text-micro text-primary/40">Deadline</span>
-                <span className={`${fieldClassName} cursor-pointer`}>
-                  <CalendarIcon
-                    className="h-4 w-4 shrink-0 text-primary/40"
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    {epic.deadline ? formatEpicPopupDate(epic.deadline) : ''}
-                  </span>
-                  <ArrowUpIcon
-                    className="size-6 shrink-0 rotate-180 text-text-gray"
-                    aria-hidden
-                  />
-                </span>
-              </label>
-
-              <label className="flex flex-col gap-2">
-                <span className="text-micro text-primary/40">Created By</span>
-                <span className={fieldClassName}>
-                  <Avatar
-                    name={creatorName}
-                    variant="dark"
-                    className="size-6 rounded-full text-micro sm:rounded-full"
-                  />
-                  <span className="min-w-0 flex-1 truncate">{creatorName}</span>
-                </span>
-              </label>
-
-              <label className="flex flex-col gap-2">
-                <span className="text-micro text-primary/40">Created At</span>
-                <span className={fieldClassName}>
-                  <CalendarIcon
-                    className="h-4 w-4 shrink-0 text-primary/40"
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    {formatEpicPopupDate(epic.created_at)}
-                  </span>
-                </span>
-              </label>
+          <div className="flex items-center justify-between gap-3 px-6 py-4 sm:px-8 sm:pt-8">
+            <div className="flex min-w-0 items-center gap-2">
+              <EpicIcon className="h-3.5 w-5 shrink-0" aria-hidden />
+              <p className="truncate text-label-md-2 text-primary/60">
+                {epic ? `EPIC-${epic.epic_number}` : 'Epic'}
+              </p>
             </div>
 
-            <div className="flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-label-md text-primary-deep sm:text-h3-2">
-                  Tasks
-                </h2>
+            <div className="flex items-center gap-2">
+              {status === 'success' && (
                 <button
                   type="button"
-                  className="flex cursor-pointer items-center gap-1 px-3 py-1.5 text-label-md-2 text-primary-deep sm:text-label-md"
+                  onClick={() => void copyLink()}
+                  className="flex cursor-pointer items-center gap-2 text-body-sm text-text-secondary sm:text-body-md"
                 >
-                  <CreateIcon
-                    className="h-3 w-3 text-primary-deep"
-                    aria-hidden
-                  />
-                  Add Task
+                  <CopyLinkIcon className="h-2 w-4" aria-hidden />
+                  Copy link
                 </button>
-              </div>
-
-              <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-border/30 bg-sidebar px-4 py-12 text-center">
-                <div className="flex size-12 items-center justify-center rounded-xl bg-highlight">
-                  <DotLinesIcon className="h-4 w-4.5" aria-hidden />
-                </div>
-                <p className="text-label-lg text-primary-deep">
-                  No tasks have been added to this epic yet
-                </p>
-                <Button
-                  type="button"
-                  className="gap-2 px-6 py-2.5 text-label-lg"
-                >
-                  <CreateIcon className="h-3 w-3" aria-hidden />
-                  Add Task
-                </Button>
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex cursor-pointer items-center justify-center p-2 text-primary/60"
+                aria-label="Close epic details"
+              >
+                <CloseIcon className="size-3.5" aria-hidden />
+              </button>
             </div>
           </div>
-        )}
+
+          {status === 'loading' && (
+            <p className="px-6 pb-8 text-body-lg text-text-secondary sm:px-8">
+              Loading epic details...
+            </p>
+          )}
+
+          {status === 'error' && (
+            <p
+              className="px-6 pb-8 text-body-lg text-error sm:px-8"
+              role="alert"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          {status === 'success' && epic && (
+            <div className="flex flex-col gap-5 px-6 pb-12.5 sm:gap-8 sm:px-8 sm:pb-8">
+              <input
+                id="epic-details-title"
+                readOnly
+                value={epic.title}
+                className="h-13 w-full cursor-default rounded-xl border border-input bg-surface px-3 text-label-lg text-primary-deep outline-none sm:text-h3"
+              />
+
+              <textarea
+                readOnly
+                value={description}
+                className="min-h-37.5 w-full resize-none rounded-xl border border-input bg-surface px-3 py-3 text-body-md-2 text-text-slate outline-none sm:text-body-lg sm:text-primary-deep"
+              />
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-2">
+                  <span className="text-micro text-primary/40">Assignee</span>
+                  <span className={`${fieldClassName} cursor-pointer`}>
+                    <Avatar
+                      name={assigneeName ?? ''}
+                      variant={assigneeName ? 'dark' : 'light'}
+                      className="size-6 rounded-full text-micro sm:rounded-full"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {assigneeName ?? 'Unassigned'}
+                    </span>
+                    <ArrowUpIcon
+                      className="size-6 shrink-0 rotate-180 text-text-gray"
+                      aria-hidden
+                    />
+                  </span>
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className="text-micro text-primary/40">Deadline</span>
+                  <span className={`${fieldClassName} cursor-pointer`}>
+                    <CalendarIcon
+                      className="h-4 w-4 shrink-0 text-primary/40"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {epic.deadline ? formatEpicPopupDate(epic.deadline) : ''}
+                    </span>
+                    <ArrowUpIcon
+                      className="size-6 shrink-0 rotate-180 text-text-gray"
+                      aria-hidden
+                    />
+                  </span>
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className="text-micro text-primary/40">Created By</span>
+                  <span className={fieldClassName}>
+                    <Avatar
+                      name={creatorName}
+                      variant="dark"
+                      className="size-6 rounded-full text-micro sm:rounded-full"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {creatorName}
+                    </span>
+                  </span>
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className="text-micro text-primary/40">Created At</span>
+                  <span className={fieldClassName}>
+                    <CalendarIcon
+                      className="h-4 w-4 shrink-0 text-primary/40"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {formatEpicPopupDate(epic.created_at)}
+                    </span>
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex flex-col gap-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-label-md text-primary-deep sm:text-h3-2">
+                    Tasks
+                  </h2>
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center gap-1 px-3 py-1.5 text-label-md text-primary-deep"
+                  >
+                    <CreateIcon
+                      className="h-3 w-3 text-primary-deep"
+                      aria-hidden
+                    />
+                    Add Task
+                  </button>
+                </div>
+
+                <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-border/30 bg-sidebar px-4 py-12 text-center">
+                  <div className="flex size-12 items-center justify-center rounded-xl bg-highlight">
+                    <DotLinesIcon className="h-4 w-4.5" aria-hidden />
+                  </div>
+                  <p className="text-label-lg text-primary-deep max-sm:max-w-[60%]">
+                    No tasks have been added to this epic yet
+                  </p>
+                  <Button
+                    type="button"
+                    className="gap-2 px-6 py-2.5 text-label-md-2 sm:text-label-lg"
+                  >
+                    <CreateIcon className="h-3 w-3" aria-hidden />
+                    Add Task
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

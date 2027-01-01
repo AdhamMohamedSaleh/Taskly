@@ -283,7 +283,7 @@ export function EpicsPageContent({
 
       <Link
         href={newEpicHref}
-        className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-bright shadow-md sm:hidden"
+        className="fixed right-4 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-bright text-surface shadow-md sm:hidden"
         aria-label="Create new epic"
       >
         <CreateIcon className="h-3.5 w-3.5" aria-hidden />
