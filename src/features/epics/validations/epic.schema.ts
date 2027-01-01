@@ -21,3 +21,5 @@ export const epicsPageSchema = z.object({
   epics: z.array(epicSchema),
   totalCount: z.number().int().nonnegative(),
 });
+
+export const epicIdSchema = z.uuid();
