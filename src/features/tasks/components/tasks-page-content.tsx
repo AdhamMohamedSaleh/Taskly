@@ -54,7 +54,7 @@ export function TasksPageContent({ projectId }: { projectId: string }) {
         <TasksEmptyState />
       </div>
 
-      <div className="hidden min-h-0 flex-1 gap-6 overflow-x-auto pb-4 sm:flex">
+      <div className="tasks-board-scroll hidden min-h-0 flex-1 gap-6 overflow-x-auto pb-4 sm:flex">
         {TASK_STATUSES.map((status) => (
           <TaskColumn
             key={status.id}
