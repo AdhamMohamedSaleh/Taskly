@@ -22,7 +22,7 @@ export function TasksPageContent({ projectId }: { projectId: string }) {
         ]}
       />
 
-      <div className="flex flex-col gap-6 sm:gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-h1 text-primary-deep">Active Workboard</h1>
           <p className="hidden text-body-md-2 text-text-tertiary sm:block">

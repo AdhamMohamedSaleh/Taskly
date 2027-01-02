@@ -23,7 +23,7 @@ export function TaskColumn({
           <h2 className="truncate text-caption text-text-tertiary">{label}</h2>
         </div>
         <span
-          className={`rounded-xs size-5 inline-flex items-center justify-center text-micro ${countClassName}`}
+          className={`inline-flex size-5 items-center justify-center rounded-xs text-micro ${countClassName}`}
         >
           0
         </span>
@@ -31,9 +31,12 @@ export function TaskColumn({
 
       <button
         type="button"
-        className="flex sm:mt-1 h-13 w-full cursor-pointer items-center justify-center gap-5 rounded-lg border-2 border-dashed border-border/30 text-label-md-2 text-text-secondary/60"
+        className="flex h-13 w-full cursor-pointer items-center justify-center gap-5 rounded-lg border-2 border-dashed border-border/30 text-label-md-2 text-text-secondary/60 sm:mt-1"
       >
-        <PlusIcon className="size-3.75 mb-0.5 text-text-secondary/60" aria-hidden />
+        <PlusIcon
+          className="mb-0.5 size-3.75 text-text-secondary/60"
+          aria-hidden
+        />
         Add New Task
       </button>
 
