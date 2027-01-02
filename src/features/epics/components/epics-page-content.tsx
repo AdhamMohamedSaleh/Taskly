@@ -291,6 +291,7 @@ export function EpicsPageContent({
 
       {epicId && (
         <EpicDetailsModal
+          key={epicId}
           projectId={projectId}
           epicId={epicId}
           onClose={closeEpic}

@@ -39,9 +39,6 @@ export function EpicDetailsModal({
 
   useEffect(() => {
     let cancelled = false;
-    setEpic(null);
-    setStatus('loading');
-    setErrorMessage('');
 
     getEpicDetails(projectId, epicId)
       .then((nextEpic) => {
